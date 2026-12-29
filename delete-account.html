@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kastl – Account löschen / Delete Account</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --card: #141418;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #eab308;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .brand {
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 12px; font-size: 22px; }
+    p, li { color: var(--muted); line-height: 1.55; font-size: 14px; }
+    ul { padding-left: 18px; margin: 12px 0 20px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d0d10;
+      color: var(--text);
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #09090b; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-secondary { background: #27272a; color: var(--text); }
+    .box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d0d10;
+      font-size: 13px;
+    }
+    .msg { margin-top: 14px; font-size: 14px; }
+    .msg.error { color: #f87171; }
+    .msg.ok { color: var(--ok); }
+    .hidden { display: none; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 22px 0; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Kastl</div>
+    <h1>Account dauerhaft löschen</h1>
+    <p>
+      Du kannst deinen Kastl-Account jederzeit direkt in der Kastl-App unter
+      <strong>Einstellungen → Account → Account löschen</strong> oder hier im Browser entfernen.
+    </p>
+    <ul>
+      <li><strong>Gelöscht werden:</strong> Dein Login (Auth-Account), alle Cloud-Profile, Profilfotos, Watch-Progress, gesehene Episoden, Watchlist, Favoriten, verschlüsselte Cloud-Config inkl. Backup-Historie und verknüpfte Geräte.</li>
+      <li><strong>Aufbewahrung:</strong> Keine – die Löschung erfolgt sofort und unwiderruflich. Lokale Daten auf deinen Geräten bleiben unberührt, bis du sie in der App entfernst.</li>
+    </ul>
+
+    <div id="step-email">
+      <label for="email">E-Mail-Adresse deines Kastl-Accounts</label>
+      <input id="email" type="email" autocomplete="email" placeholder="name@beispiel.at" />
+      <button id="send-otp" class="btn-primary" type="button">6-stelligen Bestätigungscode senden</button>
+    </div>
+
+    <div id="step-otp" class="hidden">
+      <label for="otp">6-stelliger Code aus der E-Mail</label>
+      <input id="otp" type="text" inputmode="numeric" maxlength="8" placeholder="123456" />
+      <button id="verify-otp" class="btn-primary" type="button">Code prüfen</button>
+      <button id="back-btn" class="btn-secondary" type="button">Zurück</button>
+    </div>
+
+    <div id="step-confirm" class="hidden">
+      <div class="box">
+        Angemeldet als: <strong id="signed-in-email"></strong><br />
+        Klicke unten, um diesen Account und alle gespeicherten Cloud-Daten unwiderruflich zu löschen.
+      </div>
+      <label for="confirm-word">Zur Bestätigung bitte <strong>LÖSCHEN</strong> eingeben:</label>
+      <input id="confirm-word" type="text" placeholder="LÖSCHEN" />
+      <button id="delete-btn" class="btn-danger" type="button">Account endgültig löschen</button>
+    </div>
+
+    <div id="status" class="msg"></div>
+
+    <hr />
+    <p style="font-size:12px;">
+      English: Enter your Kastl account email to receive a one-time 6-digit verification code and permanently delete your account and all cloud data (profiles, profile photos, watch progress, lists, and encrypted config backups).
+    </p>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://nnmjewkqbehmrffihzeg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ObzhBvBUzEkfQKQzmnqSBg_yf6ZPl5P";
+
+    let currentEmail = "";
+    let accessToken = "";
+
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (text, kind = "") => {
+      const el = $("status");
+      el.textContent = text;
+      el.className = "msg " + kind;
+    };
+
+    $("send-otp").addEventListener("click", async () => {
+      const email = $("email").value.trim();
+      if (!email) return setStatus("Bitte gib deine E-Mail-Adresse ein.", "error");
+      setStatus("Sende Bestätigungscode…");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, create_user: false })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.msg || err.error_description || "Code konnte nicht gesendet werden.");
+        }
+        currentEmail = email;
+        $("step-email").classList.add("hidden");
+        $("step-otp").classList.remove("hidden");
+        setStatus("Code gesendet! Bitte prüfe dein Postfach.", "ok");
+      } catch (e) {
+        setStatus(e.message, "error");
+      }
+    });
+
+    $("back-btn").addEventListener("click", () => {
+      $("step-otp").classList.add("hidden");
+      $("step-email").classList.remove("hidden");
+      setStatus("");
+    });
+
+    $("verify-otp").addEventListener("click", async () => {
+      const token = $("otp").value.trim();
+      if (!token) return setStatus("Bitte gib den 6-stelligen Code ein.", "error");
+      setStatus("Prüfe Code…");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "email", email: currentEmail, token })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.msg || data.error_description || "Ungültiger oder abgelaufener Code.");
+        }
+        accessToken = data.access_token;
+        $("signed-in-email").textContent = currentEmail;
+        $("step-otp").classList.add("hidden");
+        $("step-confirm").classList.remove("hidden");
+        setStatus("Identität bestätigt.", "ok");
+      } catch (e) {
+        setStatus(e.message, "error");
+      }
+    });
+
+    $("delete-btn").addEventListener("click", async () => {
+      const word = $("confirm-word").value.trim().toUpperCase();
+      if (word !== "LÖSCHEN" && word !== "LOESCHEN" && word !== "DELETE") {
+        return setStatus("Bitte gib zur Bestätigung LÖSCHEN (oder DELETE) ein.", "error");
+      }
+      setStatus("Lösche Account und alle Cloud-Daten…");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${accessToken}`,
+            "Content-Type": "application/json"
+          }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.deleted) {
+          throw new Error(data.error || "Löschung fehlgeschlagen.");
+        }
+        accessToken = "";
+        $("step-confirm").classList.add("hidden");
+        setStatus("Dein Kastl-Account und alle Cloud-Daten wurden dauerhaft gelöscht.", "ok");
+      } catch (e) {
+        setStatus(e.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

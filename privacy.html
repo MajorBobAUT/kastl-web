@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kastl — Privacy Policy / Datenschutzerklärung</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --card: #141418;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 18px 60px;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+    }
+    .nav { font-size: 13px; margin-bottom: 18px; }
+    .nav a { color: var(--accent); text-decoration: none; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 28px 0 10px; font-size: 18px; color: #fff; }
+    p, li { color: var(--muted); line-height: 1.65; font-size: 14.5px; }
+    strong { color: var(--text); }
+    a { color: var(--accent); }
+    ul { padding-left: 20px; }
+    .meta { font-size: 13px; color: #a1a1aa; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="nav"><a href="./index.html">← Kastl Home</a> · <a href="./delete-account.html">Delete Account</a></div>
+    <h1>Privacy Policy — Kastl</h1>
+    <div class="meta">
+      <strong>Effective Date:</strong> December 29, 2026<br />
+      <strong>Apps:</strong> Kastl for Apple (iOS, iPadOS, macOS, tvOS — <code>com.oleksandrchernysh.kastl</code>) &amp; Kastl for Android / Android TV (<code>at.kastl.tv</code>)<br />
+      <strong>Developer / Controller:</strong> Oleksandr Chernysh · <a href="mailto:majorbobdev@gmail.com">majorbobdev@gmail.com</a>
+    </div>
+
+    <h2>1. Local-First &amp; Optional Account</h2>
+    <p>
+      Kastl is a <strong>local-first</strong> media and IPTV client. You can use Kastl completely offline and locally
+      without creating an account. Kastl contains <strong>no ads, no ad SDKs, no analytics, and no cross-app tracking</strong>.
+    </p>
+
+    <h2>2. Optional Kastl Account &amp; Cloud Sync (Supabase EU)</h2>
+    <p>
+      If you voluntarily sign in to a Kastl Account to synchronize across Apple and Android devices, your account and sync
+      data are stored on <strong>Supabase</strong> servers located in the <strong>European Union (<code>eu-west-1</code>)</strong>:
+    </p>
+    <ul>
+      <li><strong>Authentication data:</strong> Email address (or Apple Private Relay email), internal user ID, and linked login providers (Email, Sign in with Apple, Sign in with Google).</li>
+      <li><strong>Profiles &amp; library sync:</strong> Profile names, avatars, optional 512×512 profile photos (stored in a private, user-scoped storage bucket), watch progress, watched episodes, watchlist, favorites, slimmed title metadata snapshots (stripped of any server tokens or credentials), intro/outro skip timings, and connected device names/platforms.</li>
+      <li><strong>Zero-Knowledge End-to-End Encrypted (E2EE) Config Vault:</strong> If you enable full configuration sync (sources, IPTV/M3U URLs, Plex/Jellyfin/Emby tokens, TMDB/OMDb API keys, Trakt/Simkl tokens), your configuration is encrypted <strong>on your device</strong> using <strong>AES-256-GCM</strong> with a 256-bit key derived/wrapped by your personal Sync Passphrase (PBKDF2-HMAC-SHA256). Neither the developer nor Supabase can read your Sync Passphrase, encryption key, API keys, or source credentials.</li>
+      <li><strong>TV QR-Code Login:</strong> Temporary login codes expire after 10 minutes and are single-use. If an encrypted sync key is transferred to a TV, it is end-to-end encrypted to an ephemeral TV keypair and deleted from the database immediately upon retrieval.</li>
+    </ul>
+
+    <h2>3. Direct Connections to Your Media Sources &amp; Optional APIs</h2>
+    <p>
+      Kastl connects directly from your device to the media servers (Plex, Jellyfin, Emby, WebDAV), IPTV/EPG providers,
+      and optional metadata/sync services you configure (TMDB, OMDb, IntroDB, Trakt, Simkl). Those providers process
+      requests under their own privacy policies. Kastl never proxies or inspects your media streams.
+    </p>
+
+    <h2>4. Third-Party Processors</h2>
+    <ul>
+      <li><strong>Supabase Inc.</strong> (EU region <code>eu-west-1</code>) — Authentication, Postgres database, private Storage, and Edge Functions for optional Kastl Account sync.</li>
+      <li><strong>Apple Inc.</strong> — Sign in with Apple (if chosen) and optional iCloud sync on Apple devices when not using a Kastl Account.</li>
+      <li><strong>Google LLC</strong> — Sign in with Google (if chosen).</li>
+      <li><strong>Transactional Email Provider (SMTP)</strong> — Used solely to deliver one-time login codes, email confirmations, and security alerts when using Email sign-in.</li>
+    </ul>
+
+    <h2>5. Data Retention &amp; Deletion (GDPR / App Store / Google Play)</h2>
+    <p>
+      Your cloud data is kept only while your optional Kastl Account exists. You can delete your account and
+      <strong>all associated cloud data immediately and permanently</strong> at any time:
+    </p>
+    <ul>
+      <li><strong>In the app:</strong> Settings → Account → Delete Account.</li>
+      <li><strong>In a web browser:</strong> <a href="./delete-account.html">Kastl Account Deletion Page</a>.</li>
+    </ul>
+    <p>
+      Deletion immediately removes your authentication record, profiles, profile photos, watch progress, lists,
+      encrypted config backups (including history), and device entries. You may also contact
+      <a href="mailto:majorbobdev@gmail.com">majorbobdev@gmail.com</a> for GDPR inquiries (access, export, erasure).
+    </p>
+  </main>
+</body>
+</html>
