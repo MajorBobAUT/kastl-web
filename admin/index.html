@@ -1,0 +1,3852 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kastl Admin" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>Kastl Admin</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #121826;
+      --bg-card: #161e2e;
+      --bg-input: #0e1420;
+      --border: #243047;
+      --border-strong: #334463;
+      --text: #eef2ff;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #111827;
+      font-size: 18px;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-gold { background: var(--accent-soft); color: var(--accent-hover); border-color: rgba(245,158,11,0.3); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(56,189,248,0.3); }
+    .pill-green { background: var(--green-soft); color: #4ade80; border-color: rgba(34,197,94,0.3); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: rgba(167,139,250,0.3); }
+    .pill-red { background: var(--red-soft); color: #f87171; border-color: rgba(239,68,68,0.3); }
+    .pill-muted { background: rgba(148,163,184,0.12); color: var(--text-muted); border-color: rgba(148,163,184,0.2); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .btn:hover:not(:disabled) {
+      background: #1d273c;
+      border-color: var(--border-strong);
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-blue {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .btn-blue:hover:not(:disabled) { background: rgba(56, 189, 248, 0.25); }
+    .btn-danger {
+      background: var(--red-soft);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .input, select.input, textarea.input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--accent); }
+    .input::placeholder { color: var(--text-dim); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > * { flex: 1; }
+    .row-auto { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      user-select: none;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Login View */
+    .login-wrap {
+      max-width: 440px;
+      margin: 64px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .login-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-tab.active {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 60px;
+    }
+    .notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      color: #bbf7d0;
+      font-size: 13px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--bg-elev); }
+    .nav-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .section-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* User List */
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .user-item {
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .user-item:hover { border-color: var(--border-strong); background: #1a2438; }
+    .user-item.selected {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .user-email {
+      font-weight: 700;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .user-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .muted { color: var(--text-muted); font-size: 12px; }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .filter-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .pkg-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .user-pkgs {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .pill-xs {
+      padding: 2px 7px;
+      font-size: 11px;
+    }
+
+    /* Block Cards */
+    .block-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .block-card {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .block-card.checked {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.07);
+    }
+    .block-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .override-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Handoffs Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* JSON Preview */
+    pre.json-preview {
+      margin: 8px 0 0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #070a10;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      max-height: 300px;
+      overflow: auto;
+      font-size: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+    .toast {
+      padding: 11px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #172033;
+      color: var(--text);
+      font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+    .toast.ok { border-color: rgba(34,197,94,0.5); background: #0f251b; color: #bbf7d0; }
+    .toast.err { border-color: rgba(239,68,68,0.5); background: #2c1317; color: #fecaca; }
+
+    .hidden { display: none !important; }
+    .empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* Mobile Bottom Navigation & Floating Multi-Select Bar (hidden on desktop) */
+    .mobile-bottom-nav,
+    .mobile-multi-bar,
+    .mobile-only {
+      display: none !important;
+    }
+
+    /* ======================================================================
+       MOBILE OPTIMIZATIONS (auto-applied via body.is-mobile or <= 768px)
+       ====================================================================== */
+    body.is-mobile {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    body.is-mobile .mobile-only { display: inline-flex !important; }
+    body.is-mobile .desktop-only { display: none !important; }
+
+    body.is-mobile .topbar {
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      gap: 10px;
+    }
+    body.is-mobile .brand-logo {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+      border-radius: 9px;
+      flex: 0 0 auto;
+    }
+    body.is-mobile .brand h1 { font-size: 15px; }
+    body.is-mobile .brand small { display: none; }
+    body.is-mobile .topbar-right { gap: 6px; }
+    body.is-mobile .topbar-right .pill-gold { max-width: 145px; overflow: hidden; text-overflow: ellipsis; }
+
+    body.is-mobile .login-wrap {
+      margin: 20px auto;
+      padding: 0 12px;
+    }
+    body.is-mobile .container {
+      padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+    }
+    body.is-mobile .card {
+      padding: 14px;
+      border-radius: 14px;
+    }
+    body.is-mobile .notice {
+      padding: 9px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    body.is-mobile .nav-tabs {
+      display: none !important;
+    }
+    body.is-mobile .grid-2 {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    /* Master-detail toggle on mobile */
+    body.is-mobile.mob-pane-list #detailCol { display: none !important; }
+    body.is-mobile.mob-pane-detail #usersCol { display: none !important; }
+
+    body.is-mobile .user-list {
+      max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
+    }
+    body.is-mobile .user-item {
+      padding: 13px 12px;
+    }
+    body.is-mobile .filter-pills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    body.is-mobile .filter-pills::-webkit-scrollbar { display: none; }
+    body.is-mobile .filter-pill {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    /* Touch-friendly controls & prevent iOS Safari auto-zoom on inputs */
+    body.is-mobile .input,
+    body.is-mobile select.input,
+    body.is-mobile textarea.input {
+      font-size: 16px !important;
+      padding: 11px 12px;
+      min-height: 44px;
+    }
+    body.is-mobile .btn {
+      min-height: 42px;
+      padding: 9px 14px;
+      font-size: 14px;
+    }
+    body.is-mobile .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+    body.is-mobile .btn-xs {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    body.is-mobile .check-row input[type="checkbox"],
+    body.is-mobile .usr-check {
+      width: 20px !important;
+      height: 20px !important;
+    }
+    body.is-mobile .row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    body.is-mobile .row > * {
+      max-width: none !important;
+      width: 100%;
+    }
+    body.is-mobile .block-grid {
+      grid-template-columns: 1fr;
+    }
+    body.is-mobile #presetsBar .row-auto {
+      width: 100%;
+    }
+    body.is-mobile #inputPresetName {
+      width: 100% !important;
+      flex: 1 1 140px;
+    }
+    body.is-mobile #btnSendHandoff,
+    body.is-mobile #btnDownloadBackup {
+      width: 100%;
+    }
+
+    /* Mobile tables -> stacked cards */
+    body.is-mobile .table-wrap { overflow-x: visible; }
+    body.is-mobile table,
+    body.is-mobile tbody,
+    body.is-mobile tr,
+    body.is-mobile td {
+      display: block;
+      width: 100%;
+    }
+    body.is-mobile thead { display: none; }
+    body.is-mobile tbody tr {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    body.is-mobile tbody td {
+      border: none;
+      padding: 3px 0;
+    }
+    body.is-mobile tbody td:last-child {
+      padding-top: 8px;
+    }
+
+    /* Bottom-sheet modals on mobile */
+    body.is-mobile .modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    body.is-mobile .modal {
+      max-width: 100% !important;
+      width: 100%;
+      border-radius: 18px 18px 0 0;
+      max-height: 92dvh;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    /* Fixed Bottom Tab Bar on mobile */
+    body.is-mobile.authed .mobile-bottom-nav {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      gap: 4px;
+    }
+    .mob-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+    }
+    .mob-nav-btn .mob-ico { font-size: 18px; line-height: 1.1; }
+    .mob-nav-btn.active {
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+    .mob-nav-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 26px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #111827;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Floating multi-select bar above bottom nav on mobile */
+    body.is-mobile.authed.mob-pane-list .mobile-multi-bar.show {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(68px + env(safe-area-inset-bottom));
+      z-index: 44;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #172236;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Mobile toast position above bottom bar */
+    body.is-mobile .toast-host {
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      max-width: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">K</div>
+      <div>
+        <h1>Kastl Admin — Baustein-Dashboard</h1>
+        <small>Jellyfin, IPTV Xtream, M3U &amp; API-Keys modular an Familie &amp; Freunde zuweisen</small>
+      </div>
+    </div>
+    <div class="topbar-right" id="topbarRight">
+      <span class="pill pill-muted">v1.9 · Supabase: nnmjewkqbehmrffihzeg</span>
+    </div>
+  </header>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-wrap">
+    <div class="card">
+      <h2 style="margin:0 0 6px;">Admin-Anmeldung</h2>
+      <p class="muted" style="margin:0 0 16px;">
+        Melde dich mit deinem Kastl-Admin-Account an. Die Edge Function <code>admin-portal</code> prüft serverseitig, ob dein Konto in <code>public.admin_users</code> freigeschaltet ist.
+      </p>
+
+      <div class="login-tabs">
+        <button class="login-tab active" id="tabOtp" type="button">E-Mail-Code (OTP)</button>
+        <button class="login-tab" id="tabPassword" type="button">E-Mail &amp; Passwort</button>
+      </div>
+
+      <div class="field">
+        <label for="loginEmail">Admin E-Mail</label>
+        <input id="loginEmail" class="input" type="email" placeholder="admin@beispiel.at" autocomplete="email" />
+      </div>
+
+      <!-- OTP flow -->
+      <div id="otpPanel">
+        <div class="field hidden" id="otpCodeWrap">
+          <label for="loginOtp">Anmeldecode aus der E-Mail</label>
+          <input id="loginOtp" class="input mono" type="text" inputmode="numeric" maxlength="10" placeholder="Code aus der E-Mail" />
+        </div>
+        <div class="row-auto">
+          <button id="btnSendOtp" class="btn btn-primary" type="button" style="flex:1;">Code per E-Mail senden</button>
+          <button id="btnVerifyOtp" class="btn btn-primary hidden" type="button" style="flex:1;">Code bestätigen &amp; anmelden</button>
+        </div>
+        <p class="muted" id="otpHint" style="margin:10px 0 0;"></p>
+      </div>
+
+      <!-- Password flow -->
+      <div id="pwPanel" class="hidden">
+        <div class="field">
+          <label for="loginPassword">Passwort</label>
+          <input id="loginPassword" class="input" type="password" autocomplete="current-password" />
+        </div>
+        <button id="btnLoginPw" class="btn btn-primary" type="button" style="width:100%;">Anmelden</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP VIEW -->
+  <main id="appView" class="container hidden">
+    <div class="notice">
+      <div class="desktop-only">
+        <strong>Zero-Knowledge &amp; lokal geschützt:</strong> Deine Baustein-Bibliothek (Server-Tokens &amp; IPTV-Zugangsdaten) bleibt lokal in diesem Browser (<code>localStorage</code>). Zugewiesene Pakete sind für den jeweiligen Account dauerhaft über <em>Nach Paketen suchen</em> abrufbar, bis du sie hier widerrufst oder entziehst.
+      </div>
+      <div class="mobile-only" style="flex:1;">
+        <span>🔒 Bausteine lokal · Pakete dauerhaft abrufbar</span>
+      </div>
+      <div class="row-auto">
+        <button class="btn btn-sm" id="btnRefreshAll" type="button">↻ Neu laden</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="assign" type="button">👥 User &amp; Bausteine zuweisen</button>
+      <button class="nav-tab" data-view="blocks" type="button">🧱 Baustein-Bibliothek <span class="pill pill-gold" id="blockCountBadge">0</span></button>
+      <button class="nav-tab" data-view="handoffs" type="button">📦 Übergaben-Protokoll <span class="pill pill-blue" id="pendingCountBadge">0</span></button>
+    </div>
+
+    <!-- VIEW 1: ASSIGN -->
+    <section id="viewAssign">
+      <div class="grid-2">
+        <!-- Left: Users -->
+        <div class="card" id="usersCol">
+          <div class="section-head">
+            <div class="row-auto">
+              <h2>Registrierte Accounts</h2>
+              <span class="pill pill-muted" id="userCountBadge">0</span>
+            </div>
+            <button class="btn btn-blue btn-xs mobile-only" id="btnMobileRollout" type="button">🔄 Update</button>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <input id="userSearch" class="input" type="search" placeholder="Nach Spitzname, E-Mail, Profil oder Paket suchen..." />
+          </div>
+          <div class="filter-pills" id="userFilterPills">
+            <button class="filter-pill active" data-filter="all" type="button">Alle</button>
+            <button class="filter-pill" data-filter="assigned" type="button">Mit Paketen</button>
+            <button class="filter-pill" data-filter="unassigned" type="button">Ohne Pakete</button>
+            <button class="filter-pill" data-filter="pending" type="button">Offen</button>
+            <button class="filter-pill" data-filter="revoked_pending" type="button">Entzug offen</button>
+          </div>
+          <div class="row-auto" style="justify-content:space-between;margin-bottom:10px;">
+            <span class="muted" id="multiSelectInfo">Tipp: Checkboxen für Sammel-Zuweisung</span>
+            <div class="row-auto" style="gap:6px;">
+              <button class="btn btn-xs" id="btnSelectAllVisible" type="button">Alle sichtbaren</button>
+              <button class="btn btn-xs hidden" id="btnClearSelection" type="button">Leeren</button>
+            </div>
+          </div>
+          <div id="userList" class="user-list"></div>
+        </div>
+
+        <!-- Right: Overview OR Builder -->
+        <div class="card" id="detailCol">
+          <div id="noUserSelected">
+            <div class="section-head">
+              <div>
+                <h2>Zuweisungs-Übersicht (alle Benutzer &amp; Pakete)</h2>
+                <p class="muted" style="margin:3px 0 0;">Überblick direkt beim Einsteigen: <span style="color:#4ade80;">✓ Übernommen</span> · <span style="color:var(--accent-hover);">⏳ Ausstehend</span>. Klicke auf einen Benutzer, um Pakete zuzuweisen oder anzupassen.</p>
+              </div>
+              <button class="btn btn-blue btn-sm" id="btnOpenRolloutPicker" type="button">🔄 Baustein-Update ausrollen</button>
+            </div>
+            <div class="table-wrap" id="overviewMatrix"></div>
+          </div>
+
+          <div id="assignBuilder" class="hidden">
+            <div class="section-head">
+              <div>
+                <h2 id="selectedUserTitle" style="margin:0;">—</h2>
+                <div class="muted" id="selectedUserSub"></div>
+              </div>
+              <div class="row-auto">
+                <button class="btn btn-sm" id="btnBackToOverview" type="button">← Übersicht</button>
+                <button class="btn btn-danger btn-sm" id="btnDeleteSelectedUser" type="button">Account löschen</button>
+              </div>
+            </div>
+
+            <!-- LOCAL NICKNAME & NOTE BAR (single user mode) -->
+            <div id="userMetaBox" class="pkg-box hidden" style="padding:10px 12px;">
+              <div class="row" style="gap:8px;flex-wrap:wrap;">
+                <input id="inputUserNickname" class="input" type="text" maxlength="60" placeholder="Lokaler Spitzname (z. B. Mama – Wohnzimmer)" style="flex:1 1 180px;padding:7px 10px;" />
+                <input id="inputUserNote" class="input" type="text" maxlength="140" placeholder="Lokale Notiz (z. B. Apple TV + iPad)" style="flex:2 1 220px;padding:7px 10px;" />
+                <button class="btn btn-sm" id="btnSaveUserMeta" type="button" style="flex:0 0 auto;">Notiz speichern</button>
+              </div>
+            </div>
+
+            <div class="pkg-box" id="selectedUserPackagesBox"></div>
+
+            <div class="divider"></div>
+
+            <div class="section-head">
+              <h3>1. Bausteine für diesen Account anhaken</h3>
+              <button class="btn btn-sm" id="btnGoToBlocks" type="button">+ Bausteine verwalten</button>
+            </div>
+
+            <!-- PACKET PRESETS BAR -->
+            <div id="presetsBar" class="pkg-box" style="padding:10px 12px;margin-bottom:14px;">
+              <div class="row-auto" style="justify-content:space-between;margin-bottom:6px;">
+                <span class="muted" style="font-weight:700;font-size:12px;">⚡ Paket-Vorlagen (1-Klick-Auswahl)</span>
+                <div class="row-auto" style="gap:6px;">
+                  <input id="inputPresetName" class="input" type="text" maxlength="48" placeholder="Vorlagen-Name (z. B. Familie)" style="width:190px;padding:4px 8px;font-size:12px;" />
+                  <button class="btn btn-xs btn-blue" id="btnSavePreset" type="button">+ Als Vorlage speichern</button>
+                </div>
+              </div>
+              <div id="presetsList" class="row-auto" style="gap:6px;"></div>
+            </div>
+
+            <div id="assignBlocksContainer"></div>
+
+            <div class="divider"></div>
+
+            <div class="section-head">
+              <h3>2. Übergabe konfigurieren &amp; senden</h3>
+              <span class="pill pill-gold" id="selectedBlocksCount">0 Bausteine gewählt</span>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="handoffLabel">Bezeichnung (sieht der User in der App)</label>
+                <input id="handoffLabel" class="input" type="text" maxlength="128" placeholder="z. B. Olek Jellyfin + Familie IPTV" />
+              </div>
+              <div class="field" style="max-width:210px;">
+                <label for="handoffTtl">Abrufbarkeit</label>
+                <select id="handoffTtl" class="input">
+                  <option value="0" selected>Dauerhaft (immer abrufbar)</option>
+                  <option value="24">Einmalig · 24 Stunden</option>
+                  <option value="72">Einmalig · 3 Tage</option>
+                  <option value="168">Einmalig · 7 Tage</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-auto" style="margin-top:6px;">
+              <button class="btn btn-primary" id="btnSendHandoff" type="button">🚀 An User zuweisen</button>
+              <button class="btn btn-blue" id="btnDownloadBackup" type="button">⬇️ Als kastl-backup.json herunterladen</button>
+              <button class="btn btn-sm" id="btnTogglePreview" type="button">JSON-Vorschau</button>
+            </div>
+            <p class="muted" style="margin:8px 0 0;">
+              Tipp: Mit <strong>Dauerhaft (immer abrufbar)</strong> steht das Paket auf allen Geräten des Users jederzeit über <em>Einstellungen → Kastl-Konto → Nach Paketen suchen</em> bereit, bis du es entziehst oder widerrufst.
+            </p>
+
+            <div id="previewBox" class="hidden" style="margin-top:12px;">
+              <div class="row-auto" style="justify-content:space-between;">
+                <span class="muted">Generiertes <code>kastl-backup</code> v2 JSON</span>
+                <label class="check-row muted">
+                  <input type="checkbox" id="previewShowSecrets" /> Klartext-Passwörter anzeigen
+                </label>
+              </div>
+              <pre id="jsonPreview" class="json-preview mono"></pre>
+            </div>
+
+            <div class="divider"></div>
+            <div id="userHandoffsSection">
+              <div class="section-head">
+                <h3>Übergaben für diesen Account</h3>
+              </div>
+              <div id="userHandoffsList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: BLOCK LIBRARY -->
+    <section id="viewBlocks" class="hidden">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <h2>Deine Baustein-Bibliothek (lokal gespeichert)</h2>
+            <p class="muted" style="margin:3px 0 0;">Verwalte hier deine wiederverwendbaren Quellen- und Metadaten-Bausteine. Die Zuweisung an Benutzer erfolgt im Tab <strong>User &amp; Bausteine zuweisen</strong>.</p>
+          </div>
+          <div class="row-auto">
+            <button class="btn btn-blue btn-sm" id="btnImportKastlBackup" type="button">📥 Aus kastl-backup.json importieren</button>
+            <button class="btn btn-sm" id="btnExportLibrary" type="button">💾 Bibliothek sichern</button>
+            <button class="btn btn-sm" id="btnImportLibrary" type="button">📂 Wiederherstellen</button>
+            <input id="fileImportKastl" type="file" accept=".json,application/json" class="hidden" />
+            <input id="fileImportLib" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="section-head">
+          <div class="row-auto">
+            <h2>🎬 Quellen-Bausteine</h2>
+            <span class="pill pill-blue" id="sourceBlocksCountBadge">0</span>
+          </div>
+          <div class="row-auto">
+            <button class="btn btn-primary btn-sm" id="btnAddJellyfin" type="button">+ Jellyfin / Emby</button>
+            <button class="btn btn-primary btn-sm" id="btnAddXtream" type="button">+ IPTV Xtream</button>
+            <button class="btn btn-sm" id="btnAddM3u" type="button">+ M3U</button>
+          </div>
+        </div>
+        <div id="librarySourcesContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div class="row-auto">
+            <h2>🔑 Metadaten-Bausteine (API-Keys)</h2>
+            <span class="pill pill-gold" id="metadataBlocksCountBadge">0</span>
+          </div>
+          <div class="row-auto">
+            <button class="btn btn-primary btn-sm" id="btnAddTmdb" type="button">+ TMDB Key</button>
+            <button class="btn btn-primary btn-sm" id="btnAddOmdb" type="button">+ OMDb Key</button>
+          </div>
+        </div>
+        <div id="libraryMetadataContainer"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HANDOFF LOG -->
+    <section id="viewHandoffs" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Alle Konfig-Übergaben (<code>config_handoffs</code>)</h2>
+            <p class="muted" style="margin:3px 0 0;">Sobald eine Übergabe übernommen, abgelehnt, widerrufen oder abgelaufen ist, wird <code>bundle_json</code> serverseitig unwiderruflich auf <code>NULL</code> gesetzt.</p>
+          </div>
+          <button class="btn btn-sm" id="btnRefreshHandoffs" type="button">Aktualisieren</button>
+        </div>
+        <div class="table-wrap" id="allHandoffsTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BLOCK MODAL -->
+  <div id="blockModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="section-head">
+        <h2 id="modalTitle">Baustein bearbeiten</h2>
+        <button class="btn btn-sm" id="btnCloseModal" type="button">✕</button>
+      </div>
+      <div id="blockForm">
+        <input type="hidden" id="mBlockId" />
+        <input type="hidden" id="mBlockKind" />
+
+        <div class="field">
+          <label for="mName">Anzeigename (Baustein-Name)</label>
+          <input id="mName" class="input" type="text" placeholder="z. B. Olek Jellyfin Wohnzimmer" />
+        </div>
+
+        <!-- JELLYFIN FIELDS -->
+        <div id="fieldsJellyfin" class="hidden">
+          <div class="field">
+            <label for="mJfUrl">Server-URL (baseUrl)</label>
+            <input id="mJfUrl" class="input" type="text" inputmode="url" placeholder="https://jellyfin.meinedomain.at oder 192.168.1.10:8096" />
+          </div>
+
+          <div style="padding:10px 12px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border);margin-bottom:12px;">
+            <div class="muted" style="margin-bottom:8px;"><strong>Optional:</strong> Token &amp; User-ID direkt vom Jellyfin-Server abrufen (sofern CORS erlaubt ist)</div>
+            <div class="row">
+              <input id="mJfAuthUser" class="input" type="text" placeholder="Jellyfin Benutzername" />
+              <input id="mJfAuthPw" class="input" type="password" placeholder="Jellyfin Passwort" />
+              <button class="btn btn-blue btn-sm" id="btnFetchJfToken" type="button" style="flex:0 0 auto;">Token holen</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mJfUserId">Jellyfin User-ID (<code>userId</code>)</label>
+            <input id="mJfUserId" class="input mono" type="text" placeholder="z. B. 8f3a1c2d..." />
+          </div>
+          <div class="field">
+            <label for="mJfToken">Access-Token / API-Key (<code>accessToken</code>)</label>
+            <input id="mJfToken" class="input mono" type="password" placeholder="Jellyfin Access Token" />
+          </div>
+          <div class="row-auto" style="margin-bottom:12px;">
+            <label class="check-row"><input id="mJfIsEmby" type="checkbox" /> Emby-Server (statt Jellyfin)</label>
+            <label class="check-row"><input id="mJfPreferred" type="checkbox" /> Bevorzugter Medienserver</label>
+          </div>
+        </div>
+
+        <!-- XTREAM FIELDS -->
+        <div id="fieldsXtream" class="hidden">
+          <div class="field">
+            <label for="mXtUrl">Xtream Server-URL (<code>serverUrl</code>)</label>
+            <input id="mXtUrl" class="input" type="text" inputmode="url" placeholder="http://iptv.provider.tld:8080" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="mXtUser">Benutzername</label>
+              <input id="mXtUser" class="input" type="text" />
+            </div>
+            <div class="field">
+              <label for="mXtPass">Passwort</label>
+              <input id="mXtPass" class="input" type="password" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="mXtTz">Zeitzone (EPG)</label>
+              <input id="mXtTz" class="input" type="text" value="Europe/Vienna" placeholder="Europe/Vienna" />
+            </div>
+            <div class="field" style="justify-content:flex-end;padding-bottom:6px;">
+              <label class="check-row"><input id="mXtHls" type="checkbox" /> HLS bevorzugen (<code>preferHls</code>)</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- M3U FIELDS -->
+        <div id="fieldsM3u" class="hidden">
+          <div class="field">
+            <label for="mM3uUrl">Playlist-URL (<code>playlistUrl</code>)</label>
+            <input id="mM3uUrl" class="input" type="text" inputmode="url" placeholder="https://.../playlist.m3u8" />
+          </div>
+          <div class="field">
+            <label for="mM3uEpg">EPG-URL (optional)</label>
+            <input id="mM3uEpg" class="input" type="text" inputmode="url" placeholder="https://.../epg.xml.gz" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="mM3uUa">User-Agent (optional)</label>
+              <input id="mM3uUa" class="input" type="text" placeholder="Leer = Standard" />
+            </div>
+            <div class="field" style="max-width:150px;">
+              <label for="mM3uRefresh">Refresh (Std.)</label>
+              <input id="mM3uRefresh" class="input" type="number" min="1" max="168" value="24" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TMDB KEY FIELDS -->
+        <div id="fieldsTmdb" class="hidden">
+          <div class="field">
+            <label for="mKeyTmdb">TMDB API-Schlüssel (v3 API-Key oder v4-Read-Token)</label>
+            <input id="mKeyTmdb" class="input mono" type="password" placeholder="TMDB Key" />
+          </div>
+          <p class="muted" style="margin:0 0 12px;">Wird als eigenes Metadaten-Paket verwaltet und kann Benutzern einzeln zugewiesen oder entzogen werden.</p>
+        </div>
+
+        <!-- OMDB KEY FIELDS -->
+        <div id="fieldsOmdb" class="hidden">
+          <div class="field">
+            <label for="mKeyOmdb">OMDb API-Schlüssel</label>
+            <input id="mKeyOmdb" class="input mono" type="password" placeholder="OMDb Key" />
+          </div>
+          <p class="muted" style="margin:0 0 12px;">Wird als eigenes Metadaten-Paket (IMDb-Bewertungen) verwaltet und kann Benutzern einzeln zugewiesen oder entzogen werden.</p>
+        </div>
+
+        <div id="modalError" class="hidden" style="margin-top:8px;padding:9px 12px;border-radius:8px;background:var(--red-soft);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:12px;"></div>
+
+        <div class="row-auto" style="justify-content:flex-end;margin-top:16px;">
+          <button class="btn" id="btnCancelModal" type="button">Abbrechen</button>
+          <button class="btn btn-primary" id="btnSaveBlock" type="button">Baustein speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK MULTI-USER ASSIGN MODAL (FROM BLOCK LIBRARY) -->
+  <div id="quickAssignBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="section-head">
+        <div>
+          <h2 id="qaTitle" style="margin:0;">Baustein an Benutzer zuweisen</h2>
+          <div class="muted" id="qaSubtitle"></div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseQa" type="button">✕</button>
+      </div>
+      <div class="field">
+        <input id="qaSearch" class="input" type="search" placeholder="Benutzer suchen..." />
+      </div>
+      <div class="row-auto" style="justify-content:space-between;margin-bottom:10px;">
+        <span class="muted" id="qaSelectedCount">0 Benutzer gewählt</span>
+        <div class="row-auto" style="gap:6px;">
+          <button class="btn btn-xs" id="btnQaSelectUnassigned" type="button">Nur ohne dieses Paket</button>
+          <button class="btn btn-xs" id="btnQaSelectAll" type="button">Alle</button>
+          <button class="btn btn-xs" id="btnQaSelectNone" type="button">Keine</button>
+        </div>
+      </div>
+      <div id="qaUserList" style="max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
+      <div class="row">
+        <div class="field">
+          <label for="qaLabel">Bezeichnung</label>
+          <input id="qaLabel" class="input" type="text" maxlength="128" />
+        </div>
+        <div class="field" style="max-width:150px;">
+          <label for="qaTtl">Gültigkeit</label>
+          <select id="qaTtl" class="input">
+            <option value="6">6 Stunden</option>
+            <option value="24" selected>24 Stunden</option>
+            <option value="72">3 Tage</option>
+            <option value="168">7 Tage</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-auto" style="justify-content:flex-end;margin-top:8px;">
+        <button class="btn" id="btnCancelQa" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="btnSubmitQa" type="button">🚀 Zuweisen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLLOUT UPDATE MODAL (1-CLICK PUSH UPDATED BLOCK TO EXISTING RECIPIENTS) -->
+  <div id="rolloutBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="section-head">
+        <div>
+          <h2 id="roTitle" style="margin:0;">🔄 Baustein-Update neu ausrollen</h2>
+          <div class="muted" id="roSubtitle">Schickt aktualisierte Zugangsdaten (gleiche ID) an bestehende Empfänger</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseRo" type="button">✕</button>
+      </div>
+      <div class="field" id="roBlockPickerWrap">
+        <label for="roBlockSelect">Baustein wählen</label>
+        <select id="roBlockSelect" class="input"></select>
+      </div>
+      <div class="row-auto" style="justify-content:space-between;margin-bottom:8px;">
+        <span class="muted" id="roRecipientCount">0 Empfänger gewählt</span>
+        <div class="row-auto" style="gap:6px;">
+          <button class="btn btn-xs" id="btnRoSelectAll" type="button">Alle</button>
+          <button class="btn btn-xs" id="btnRoSelectNone" type="button">Keine</button>
+        </div>
+      </div>
+      <div id="roUserList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+      <div class="row">
+        <div class="field">
+          <label for="roLabel">Bezeichnung</label>
+          <input id="roLabel" class="input" type="text" maxlength="128" />
+        </div>
+        <div class="field" style="max-width:190px;">
+          <label for="roTtl">Abrufbarkeit</label>
+          <select id="roTtl" class="input">
+            <option value="0" selected>Dauerhaft</option>
+            <option value="24">Einmalig · 24 Std.</option>
+            <option value="72">Einmalig · 3 Tage</option>
+            <option value="168">Einmalig · 7 Tage</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-auto" style="justify-content:flex-end;margin-top:8px;">
+        <button class="btn" id="btnCancelRo" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="btnSubmitRo" type="button">🔄 Update ausrollen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENCRYPTED BACKUP EXPORT / IMPORT MODAL -->
+  <div id="backupModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:460px;">
+      <div class="section-head">
+        <h2 id="bkTitle" style="margin:0;">💾 Bibliothek sichern</h2>
+        <button class="btn btn-sm" id="btnCloseBk" type="button">✕</button>
+      </div>
+      <p id="bkDesc" class="muted" style="margin:0 0 14px;"></p>
+      <div class="field">
+        <label for="bkPassword" id="bkPwLabel">Backup-Passwort (AES-256-GCM)</label>
+        <input id="bkPassword" class="input" type="password" placeholder="Mind. 6 Zeichen für verschlüsseltes Backup" />
+      </div>
+      <div id="bkConfirmWrap" class="field">
+        <label for="bkPassword2">Passwort wiederholen</label>
+        <input id="bkPassword2" class="input" type="password" placeholder="Passwort bestätigen" />
+      </div>
+      <div id="bkError" class="hidden" style="margin-bottom:10px;padding:9px 12px;border-radius:8px;background:var(--red-soft);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:12px;"></div>
+      <div class="row-auto" style="justify-content:flex-end;margin-top:10px;">
+        <button class="btn hidden" id="btnBkPlainExport" type="button">Klartext-JSON</button>
+        <button class="btn" id="btnCancelBk" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="btnSubmitBk" type="button">🔒 Verschlüsselt speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-PAGE CONFIRM MODAL (replaces window.confirm for sandboxed webviews) -->
+  <div id="confirmBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:440px;">
+      <h2 id="cfTitle" style="margin:0 0 8px;">Bestätigen</h2>
+      <p id="cfMessage" class="muted" style="margin:0 0 16px;white-space:pre-line;"></p>
+      <div class="row-auto" style="justify-content:flex-end;">
+        <button class="btn" id="btnCfCancel" type="button">Abbrechen</button>
+        <button class="btn btn-danger" id="btnCfOk" type="button">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE FLOATING MULTI-SELECT BAR -->
+  <div id="mobileMultiBar" class="mobile-multi-bar">
+    <span id="mobileMultiText" style="font-weight:700;font-size:13px;">0 gewählt</span>
+    <div class="row-auto" style="gap:6px;">
+      <button class="btn btn-xs" id="btnMobMultiClear" type="button">Leeren</button>
+      <button class="btn btn-primary btn-sm" id="btnMobMultiGo" type="button">Bausteine wählen →</button>
+    </div>
+  </div>
+
+  <!-- MOBILE FIXED BOTTOM NAV -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navigation">
+    <button class="mob-nav-btn active" data-view="assign" type="button">
+      <span class="mob-ico">👥</span>
+      <span>User</span>
+    </button>
+    <button class="mob-nav-btn" data-view="blocks" type="button">
+      <span class="mob-ico">🧱</span>
+      <span>Bausteine</span>
+      <span class="mob-nav-badge" id="mobBlockCount">0</span>
+    </button>
+    <button class="mob-nav-btn" data-view="handoffs" type="button">
+      <span class="mob-ico">📦</span>
+      <span>Übergaben</span>
+      <span class="mob-nav-badge hidden" id="mobPendingCount">0</span>
+    </button>
+  </nav>
+
+  <div id="toastHost" class="toast-host"></div>
+
+  <script>
+    (() => {
+      const SUPABASE_URL = "https://nnmjewkqbehmrffihzeg.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_ObzhBvBUzEkfQKQzmnqSBg_yf6ZPl5P";
+      const LS_SESSION = "kastl_admin_session_v1";
+      const LS_LAST_EMAIL = "kastl_admin_last_email_v1";
+      const LS_BLOCKS = "kastl_admin_blocks_v1";
+      const LS_USER_META = "kastl_admin_user_meta_v1";
+      const LS_PRESETS = "kastl_admin_presets_v1";
+
+      const state = {
+        session: null,
+        adminUser: null,
+        users: [],
+        handoffs: [],
+        revocations: [],
+        blocks: [],
+        userMeta: {}, // { [userId]: { nickname, note } }
+        presets: [],  // [{ id, name, blockIds }]
+        xtreamStatus: {}, // { [blockId]: { state, html } }
+        selectedUserIds: new Set(),
+        userFilter: "all",
+        selectedBlockIds: new Set(),
+        // Quick assign modal state
+        qaBlockId: null,
+        qaUserIds: new Set(),
+        // Rollout modal state
+        roBlockId: null,
+        roUserIds: new Set(),
+        // Backup modal state
+        bkMode: "export", // "export" | "import"
+        bkPendingEncrypted: null,
+        // per-assignment overrides for jellyfin blocks: { [blockId]: { enabled: bool, userId: '', accessToken: '' } }
+        jfOverrides: {},
+        labelTouched: false,
+        activeView: "assign",
+        isMobile: false,
+        mobileAssignPane: "list", // "list" | "detail"
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function detectMobile() {
+        const narrow = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+        const uaMobile = /Android|iPhone|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+        const coarseSmall =
+          window.matchMedia &&
+          window.matchMedia("(pointer: coarse)").matches &&
+          window.innerWidth <= 900;
+        state.isMobile = Boolean(narrow || uaMobile || coarseSmall);
+        document.body.classList.toggle("is-mobile", state.isMobile);
+        syncMobilePaneClass();
+      }
+
+      function syncMobilePaneClass() {
+        document.body.classList.toggle("mob-pane-list", state.isMobile && state.mobileAssignPane === "list");
+        document.body.classList.toggle("mob-pane-detail", state.isMobile && state.mobileAssignPane === "detail");
+        updateMobileMultiBar();
+      }
+
+      function setMobileAssignPane(pane) {
+        state.mobileAssignPane = pane;
+        syncMobilePaneClass();
+        if (state.isMobile) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      }
+
+      function updateMobileMultiBar() {
+        const bar = $("mobileMultiBar");
+        if (!bar) return;
+        const count = state.selectedUserIds.size;
+        const show = state.isMobile && state.activeView === "assign" && state.mobileAssignPane === "list" && count > 0;
+        bar.classList.toggle("show", show);
+        if (show) {
+          $("mobileMultiText").textContent = `${count} Account${count === 1 ? "" : "s"} gewählt`;
+        }
+      }
+
+      window.addEventListener("resize", detectMobile);
+      window.addEventListener("orientationchange", detectMobile);
+
+      function uuid() {
+        if (crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+        });
+      }
+
+      function toast(msg, kind = "info") {
+        const el = document.createElement("div");
+        el.className = `toast ${kind}`;
+        el.textContent = msg;
+        $("toastHost").appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        try {
+          return new Intl.DateTimeFormat("de-AT", {
+            timeZone: "Europe/Vienna",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date(iso));
+        } catch {
+          return iso;
+        }
+      }
+
+      function loadLocalBlocks() {
+        try {
+          const raw = localStorage.getItem(LS_BLOCKS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) {
+            state.blocks = [];
+            return;
+          }
+          // Auto-migrate any legacy combined `apikeys` block into separate `tmdb` & `omdb` blocks
+          let migrated = false;
+          const out = [];
+          for (const b of parsed) {
+            if (b && b.kind === "apikeys") {
+              migrated = true;
+              if (b.tmdb) {
+                out.push({ id: uuid(), kind: "tmdb", name: `TMDB (${b.name || "Standard"})`, apiKey: b.tmdb });
+              }
+              if (b.omdb) {
+                out.push({ id: uuid(), kind: "omdb", name: `OMDb (${b.name || "Standard"})`, apiKey: b.omdb });
+              }
+            } else if (b && b.kind && b.name) {
+              out.push(b);
+            }
+          }
+          state.blocks = out;
+          if (migrated) saveLocalBlocks();
+        } catch {
+          state.blocks = [];
+        }
+      }
+
+      function normalizeUrl(raw) {
+        let u = String(raw ?? "").trim().replace(/\/+$/, "");
+        if (!u) return "";
+        if (!/^https?:\/\//i.test(u)) {
+          const isLocal = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\]|[^/]+\.local\b)/i.test(u);
+          u = (isLocal ? "http://" : "https://") + u;
+        }
+        return u;
+      }
+
+      function showModalError(msg) {
+        const el = $("modalError");
+        if (!msg) {
+          el.textContent = "";
+          el.classList.add("hidden");
+        } else {
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        }
+      }
+
+      // In-page confirmation modal (works even inside sandboxed webviews)
+      let confirmResolver = null;
+      function askConfirm(title, message, okText = "Bestätigen", danger = true) {
+        $("cfTitle").textContent = title;
+        $("cfMessage").textContent = message;
+        $("btnCfOk").textContent = okText;
+        $("btnCfOk").className = danger ? "btn btn-danger" : "btn btn-primary";
+        $("confirmBackdrop").classList.add("open");
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+        });
+      }
+      function finishConfirm(val) {
+        $("confirmBackdrop").classList.remove("open");
+        if (confirmResolver) {
+          const r = confirmResolver;
+          confirmResolver = null;
+          r(val);
+        }
+      }
+      $("btnCfCancel").addEventListener("click", () => finishConfirm(false));
+      $("btnCfOk").addEventListener("click", () => finishConfirm(true));
+      $("confirmBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("confirmBackdrop")) finishConfirm(false);
+      });
+
+      function loadUserMeta() {
+        try {
+          const raw = localStorage.getItem(LS_USER_META);
+          const parsed = raw ? JSON.parse(raw) : {};
+          state.userMeta = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch {
+          state.userMeta = {};
+        }
+      }
+      function saveUserMeta() {
+        try { localStorage.setItem(LS_USER_META, JSON.stringify(state.userMeta)); } catch {}
+      }
+      function getUserDisplay(u) {
+        const meta = state.userMeta[u.id] || {};
+        const nick = (meta.nickname || "").trim();
+        const note = (meta.note || "").trim();
+        const email = u.email || u.id;
+        return {
+          primary: nick || email,
+          secondary: nick ? email : "",
+          nickname: nick,
+          note,
+          label: nick ? `${nick} (${email})` : email,
+        };
+      }
+
+      function loadPresets() {
+        try {
+          const raw = localStorage.getItem(LS_PRESETS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          state.presets = Array.isArray(parsed) ? parsed.filter((p) => p && p.name && Array.isArray(p.blockIds)) : [];
+        } catch {
+          state.presets = [];
+        }
+      }
+      function savePresets() {
+        try { localStorage.setItem(LS_PRESETS, JSON.stringify(state.presets)); } catch {}
+      }
+
+      function saveLocalBlocks() {
+        try {
+          localStorage.setItem(LS_BLOCKS, JSON.stringify(state.blocks));
+        } catch (err) {
+          toast(`Lokales Speichern fehlgeschlagen (${err.message})`, "err");
+        }
+        $("blockCountBadge").textContent = String(state.blocks.length);
+        const mb = $("mobBlockCount");
+        if (mb) mb.textContent = String(state.blocks.length);
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(LS_SESSION);
+          state.session = raw ? JSON.parse(raw) : null;
+        } catch {
+          state.session = null;
+        }
+      }
+
+      function saveSession(s) {
+        state.session = s;
+        if (s) localStorage.setItem(LS_SESSION, JSON.stringify(s));
+        else localStorage.removeItem(LS_SESSION);
+      }
+
+      async function ensureFreshToken() {
+        if (!state.session) return null;
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (state.session.expires_at && state.session.expires_at - nowSec > 60) {
+          return state.session.access_token;
+        }
+        if (!state.session.refresh_token) return state.session.access_token;
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: state.session.refresh_token }),
+        });
+        if (!res.ok) {
+          saveSession(null);
+          return null;
+        }
+        const data = await res.json();
+        saveSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+          user: data.user,
+        });
+        return state.session.access_token;
+      }
+
+      async function adminCall(action, payload = {}) {
+        const token = await ensureFreshToken();
+        if (!token) throw new Error("Nicht angemeldet. Bitte neu einloggen.");
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-portal`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action, ...payload }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      // ---------------- AUTH UI ----------------
+      $("tabOtp").addEventListener("click", () => {
+        $("tabOtp").classList.add("active");
+        $("tabPassword").classList.remove("active");
+        $("otpPanel").classList.remove("hidden");
+        $("pwPanel").classList.add("hidden");
+      });
+      $("tabPassword").addEventListener("click", () => {
+        $("tabPassword").classList.add("active");
+        $("tabOtp").classList.remove("active");
+        $("pwPanel").classList.remove("hidden");
+        $("otpPanel").classList.add("hidden");
+      });
+
+      $("btnSendOtp").addEventListener("click", async () => {
+        const email = $("loginEmail").value.trim();
+        if (!email) return toast("Bitte E-Mail-Adresse eingeben.", "err");
+        try { localStorage.setItem(LS_LAST_EMAIL, email); } catch {}
+        $("btnSendOtp").disabled = true;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, create_user: false }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          $("otpCodeWrap").classList.remove("hidden");
+          $("btnVerifyOtp").classList.remove("hidden");
+          $("btnSendOtp").textContent = "Neuen Code senden";
+          $("otpHint").textContent = `Ein Kastl-Anmeldecode wurde an ${email} gesendet.`;
+          $("loginOtp").focus();
+          toast("Anmeldecode per E-Mail gesendet.", "ok");
+        } catch (err) {
+          toast(`Code konnte nicht gesendet werden: ${err.message}`, "err");
+        } finally {
+          $("btnSendOtp").disabled = false;
+        }
+      });
+
+      $("btnVerifyOtp").addEventListener("click", async () => {
+        const email = $("loginEmail").value.trim();
+        const token = $("loginOtp").value.replace(/\s+/g, "");
+        if (!token) return toast("Bitte den Anmeldecode aus der E-Mail eingeben.", "err");
+        $("btnVerifyOtp").disabled = true;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, token, type: "email" }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          }
+          saveSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+            user: data.user,
+          });
+          await enterDashboard();
+        } catch (err) {
+          toast(`Anmeldung fehlgeschlagen: ${err.message}`, "err");
+        } finally {
+          $("btnVerifyOtp").disabled = false;
+        }
+      });
+
+      $("btnLoginPw").addEventListener("click", async () => {
+        const email = $("loginEmail").value.trim();
+        const password = $("loginPassword").value;
+        if (!email || !password) return toast("Bitte E-Mail und Passwort eingeben.", "err");
+        $("btnLoginPw").disabled = true;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          }
+          saveSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+            user: data.user,
+          });
+          await enterDashboard();
+        } catch (err) {
+          toast(`Anmeldung fehlgeschlagen: ${err.message}`, "err");
+        } finally {
+          $("btnLoginPw").disabled = false;
+        }
+      });
+
+      function logout() {
+        saveSession(null);
+        state.adminUser = null;
+        document.body.classList.remove("authed");
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        $("topbarRight").innerHTML = `<span class="pill pill-muted">v1.9 · Supabase: nnmjewkqbehmrffihzeg</span>`;
+        toast("Abgemeldet.");
+      }
+
+      async function enterDashboard() {
+        try {
+          const me = await adminCall("me");
+          state.adminUser = me.admin;
+          document.body.classList.add("authed");
+          $("loginView").classList.add("hidden");
+          $("appView").classList.remove("hidden");
+          $("topbarRight").innerHTML = `
+            <span class="pill pill-muted">v1.9</span>
+            <span class="pill pill-gold">${esc(me.admin.email)}</span>
+            <button class="btn btn-sm" id="btnLogout" type="button">Abmelden</button>
+          `;
+          $("btnLogout").addEventListener("click", logout);
+          await refreshServerData();
+          renderLibrary();
+          toast(`Willkommen, ${me.admin.email}`, "ok");
+        } catch (err) {
+          saveSession(null);
+          toast(`Kein Admin-Zugriff: ${err.message}`, "err");
+        }
+      }
+
+      async function refreshServerData() {
+        try {
+          const data = await adminCall("list_users");
+          state.users = data.users || [];
+          state.handoffs = data.handoffs || [];
+          state.revocations = data.revocations || [];
+          $("userCountBadge").textContent = String(state.users.length);
+          const pendingCount = state.handoffs.filter((h) => h.status === "pending").length;
+          $("pendingCountBadge").textContent = String(pendingCount);
+          const mp = $("mobPendingCount");
+          if (mp) {
+            mp.textContent = String(pendingCount);
+            mp.classList.toggle("hidden", pendingCount === 0);
+          }
+          renderUsers();
+          renderAssignBuilder();
+          renderLibrary();
+          renderAllHandoffs();
+        } catch (err) {
+          toast(`Daten konnten nicht geladen werden: ${err.message}`, "err");
+        }
+      }
+
+      // ---------------- NAVIGATION ----------------
+      document.querySelectorAll(".nav-tab, .mob-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+      $("btnGoToBlocks").addEventListener("click", () => switchView("blocks"));
+      $("btnRefreshAll").addEventListener("click", refreshServerData);
+      $("btnRefreshHandoffs").addEventListener("click", refreshServerData);
+      $("btnMobileRollout").addEventListener("click", () => openRolloutModal());
+      $("btnMobMultiClear").addEventListener("click", () => {
+        state.selectedUserIds.clear();
+        renderUsers();
+        renderAssignBuilder();
+        updateMobileMultiBar();
+      });
+      $("btnMobMultiGo").addEventListener("click", () => {
+        if (!state.selectedUserIds.size) return;
+        setMobileAssignPane("detail");
+        renderAssignBuilder();
+      });
+
+      function switchView(view) {
+        state.activeView = view;
+        document.querySelectorAll(".nav-tab, .mob-nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === view);
+        });
+        $("viewAssign").classList.toggle("hidden", view !== "assign");
+        $("viewBlocks").classList.toggle("hidden", view !== "blocks");
+        $("viewHandoffs").classList.toggle("hidden", view !== "handoffs");
+        if (view === "assign") {
+          if (state.isMobile && state.selectedUserIds.size === 0) {
+            setMobileAssignPane("list");
+          }
+          renderAssignBuilder();
+        }
+        if (view === "blocks") renderLibrary();
+        if (view === "handoffs") renderAllHandoffs();
+        updateMobileMultiBar();
+        if (state.isMobile) window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      // ---------------- USER PACKAGES & REVOCATIONS ----------------
+      function resolveRevocationTarget(pkg) {
+        const k = (pkg.kind || "").toLowerCase();
+        if (k === "tmdb" || (pkg.api_key || "").toLowerCase() === "tmdb") {
+          return { item_type: "api_key", item_key: "tmdb" };
+        }
+        if (k === "omdb" || (pkg.api_key || "").toLowerCase() === "omdb") {
+          return { item_type: "api_key", item_key: "omdb" };
+        }
+        if (k === "jellyfin" || k === "emby" || k === "xtream" || k === "m3u" || k === "plex" || k === "webdav") {
+          if (pkg.id) return { item_type: "source", item_key: pkg.id };
+          const local = state.blocks.find((b) => {
+            const bKind = b.kind === "jellyfin" && b.isEmby ? "emby" : b.kind;
+            return bKind === k && b.name.toLowerCase() === (pkg.name || "").toLowerCase();
+          });
+          if (local) return { item_type: "source", item_key: local.id };
+        }
+        return null;
+      }
+
+      function getActiveRevocationMap(userId) {
+        const map = new Map();
+        for (const r of state.revocations) {
+          if (r.user_id !== userId) continue;
+          const key = `${r.item_type}::${r.item_type === "api_key" ? r.item_key.toLowerCase() : r.item_key}`;
+          if (!map.has(key)) map.set(key, r);
+        }
+        return map;
+      }
+
+      function getUserPackages(userId) {
+        const list = state.handoffs.filter((h) => h.user_id === userId);
+        const revMap = getActiveRevocationMap(userId);
+        const pkgMap = new Map();
+        let latestActiveAt = null;
+        let pendingCount = 0;
+        let claimedCount = 0;
+
+        for (const h of list) {
+          const isClaimedOrUsed = h.status === "claimed" || (h.status === "pending" && Number(h.claim_count || 0) > 0);
+          if (h.status === "pending" && !isClaimedOrUsed) pendingCount++;
+          if (isClaimedOrUsed) claimedCount++;
+          if (h.status !== "claimed" && h.status !== "pending") continue;
+          const effStatus = isClaimedOrUsed ? "claimed" : "pending";
+          const ts = h.claimed_at || h.created_at;
+          const summary = Array.isArray(h.source_summary) ? h.source_summary : [];
+          if (!summary.length) {
+            const key = `label::${h.label}`;
+            if (!pkgMap.has(key)) {
+              pkgMap.set(key, { id: null, kind: "paket", name: h.label, status: effStatus, at: ts, label: h.label });
+            }
+            continue;
+          }
+          for (const s of summary) {
+            const kind = (s.kind || "paket").toLowerCase();
+            const name = s.name || h.label;
+            const entry = {
+              id: s.id || null,
+              kind,
+              api_key: s.api_key || (kind === "tmdb" || kind === "omdb" ? kind : null),
+              name,
+              status: effStatus,
+              at: ts,
+              label: h.label,
+            };
+            const revTarget = resolveRevocationTarget(entry);
+            if (revTarget) {
+              const rKey = `${revTarget.item_type}::${revTarget.item_key}`;
+              if (revMap.has(rKey)) {
+                // Currently revoked -> skip from active packages
+                continue;
+              }
+            }
+            if (!latestActiveAt) latestActiveAt = ts;
+            const mapKey = revTarget
+              ? `${revTarget.item_type}::${revTarget.item_key}`
+              : s.id
+                ? `id::${s.id}`
+                : `${kind}::${name.toLowerCase()}`;
+            if (!pkgMap.has(mapKey)) {
+              pkgMap.set(mapKey, { ...entry, revTarget });
+            } else if (pkgMap.get(mapKey).status === "pending" && h.status === "claimed") {
+              pkgMap.get(mapKey).alsoClaimed = true;
+            }
+          }
+        }
+        return {
+          packages: Array.from(pkgMap.values()),
+          revokedPackages: Array.from(revMap.values()),
+          pendingCount,
+          claimedCount,
+          latestActiveAt,
+          totalHandoffs: list.length,
+        };
+      }
+
+      async function revokePackageItem(userId, itemType, itemKey, label, userEmail) {
+        const kindTxt = itemType === "api_key" ? `Metadaten-Key (${itemKey.toUpperCase()})` : `Quelle „${label || itemKey}“`;
+        const ok = await askConfirm(
+          "Paket entziehen?",
+          `${kindTxt} für ${userEmail || userId} entziehen?\n\nBeim nächsten Online-Start entfernt Kastl dieses Paket automatisch aus der App (und über den E2EE-Vault auch auf allen anderen Geräten dieses Accounts).`,
+          "Entziehen",
+          true
+        );
+        if (!ok) return;
+        try {
+          await adminCall("revoke_package_item", {
+            target_user_id: userId,
+            item_type: itemType,
+            item_key: itemKey,
+            label: label || itemKey,
+          });
+          toast(`Entzug für „${label || itemKey}“ (${userEmail || userId}) gespeichert.`, "ok");
+          await refreshServerData();
+        } catch (err) {
+          toast(`Entziehen fehlgeschlagen: ${err.message}`, "err");
+        }
+      }
+
+      function renderPackagePills(packages, compact = false, revokeForUser = null) {
+        if (!packages.length) {
+          return `<span class="muted" style="font-size:11px;">Keine Pakete zugewiesen</span>`;
+        }
+        const sz = compact ? "pill-xs" : "";
+        return packages
+          .map((p) => {
+            const cls = p.status === "claimed" ? "pill-green" : "pill-gold";
+            const icon = p.status === "claimed" ? "✓" : "⏳";
+            const title =
+              p.status === "claimed"
+                ? `Übernommen (${p.kind}) am ${fmtDate(p.at)}`
+                : `Ausstehende Übergabe (${p.kind}), erstellt am ${fmtDate(p.at)}`;
+            const rt = p.revTarget || resolveRevocationTarget(p);
+            const revokeBtn =
+              revokeForUser && rt
+                ? `<button type="button" class="btn-revoke-pkg" data-uid="${esc(revokeForUser.id)}" data-uemail="${esc(revokeForUser.email || revokeForUser.id)}" data-itype="${esc(rt.item_type)}" data-ikey="${esc(rt.item_key)}" data-label="${esc(p.name)}" title="Paket aus App des Users entfernen" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 0 0 5px;font-weight:800;opacity:0.85;">×</button>`
+                : "";
+            return `<span class="pill ${cls} ${sz}" title="${esc(title)}">${icon} ${esc(p.name)}${revokeBtn}</span>`;
+          })
+          .join("");
+      }
+
+      function renderOverviewMatrix() {
+        const el = $("overviewMatrix");
+        if (!el) return;
+        if (!state.users.length) {
+          el.innerHTML = `<div class="empty">Noch keine registrierten Kastl-Accounts vorhanden.</div>`;
+          return;
+        }
+        el.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Benutzer</th>
+                <th>Zugewiesene Pakete</th>
+                <th>Letzte Zuweisung</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.users
+                .map((u) => {
+                  const info = getUserPackages(u.id);
+                  const disp = getUserDisplay(u);
+                  return `
+                    <tr>
+                      <td>
+                        <div style="font-weight:700;">${esc(disp.primary)} ${u.is_admin ? `<span class="pill pill-gold pill-xs">Admin</span>` : ""}</div>
+                        ${disp.secondary ? `<div class="muted mono" style="font-size:11px;">${esc(disp.secondary)}</div>` : ""}
+                        ${disp.note ? `<div class="muted" style="font-size:11px;color:#cbd5e1;">📝 ${esc(disp.note)}</div>` : ""}
+                        <div class="muted" style="font-size:11px;">
+                          Profile: ${(u.profiles || []).map((p) => esc(p.name)).join(", ") || "—"} · Geräte: ${(u.devices || []).length}
+                        </div>
+                      </td>
+                      <td>
+                        <div class="row-auto" style="gap:5px;">
+                          ${renderPackagePills(info.packages, true)}
+                        </div>
+                      </td>
+                      <td class="muted">${info.latestActiveAt ? fmtDate(info.latestActiveAt) : "—"}</td>
+                      <td>
+                        <button class="btn btn-sm btn-pick-user" data-uid="${esc(u.id)}" type="button">
+                          ${info.packages.length ? "Anpassen" : "Zuweisen"}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+        el.querySelectorAll(".btn-pick-user").forEach((btn) => {
+          btn.addEventListener("click", () => selectUser(btn.dataset.uid));
+        });
+      }
+
+      function getBlockRevTarget(block) {
+        if (block.kind === "tmdb") return { item_type: "api_key", item_key: "tmdb" };
+        if (block.kind === "omdb") return { item_type: "api_key", item_key: "omdb" };
+        if (block.kind === "jellyfin" || block.kind === "xtream" || block.kind === "m3u") {
+          return { item_type: "source", item_key: block.id };
+        }
+        return null;
+      }
+
+      function getBlockAssignees(block) {
+        const bKind = block.kind === "jellyfin" && block.isEmby ? "emby" : block.kind;
+        const bName = (block.name || "").toLowerCase();
+        const revTarget = getBlockRevTarget(block);
+        const emailById = new Map(state.users.map((u) => [u.id, u.email || u.id]));
+        const byUser = new Map();
+        for (const h of state.handoffs) {
+          if (h.status !== "claimed" && h.status !== "pending") continue;
+          const summary = Array.isArray(h.source_summary) ? h.source_summary : [];
+          const hit = summary.some((s) => {
+            if (s.id && s.id === block.id) return true;
+            if ((block.kind === "tmdb" || block.kind === "omdb") && ((s.api_key || "").toLowerCase() === block.kind || (s.kind || "").toLowerCase() === block.kind)) {
+              return true;
+            }
+            return (s.kind || "").toLowerCase() === bKind && (s.name || "").toLowerCase() === bName;
+          });
+          if (!hit) continue;
+          // Exclude if currently revoked for this user
+          if (revTarget) {
+            const revMap = getActiveRevocationMap(h.user_id);
+            if (revMap.has(`${revTarget.item_type}::${revTarget.item_key}`)) continue;
+          }
+          if (!byUser.has(h.user_id)) {
+            byUser.set(h.user_id, {
+              user_id: h.user_id,
+              email: emailById.get(h.user_id) || h.user_id,
+              status: h.status,
+              at: h.claimed_at || h.created_at,
+            });
+          }
+        }
+        return Array.from(byUser.values());
+      }
+
+      function selectUser(uid) {
+        state.selectedUserIds = new Set([uid]);
+        state.jfOverrides = {};
+        state.labelTouched = false;
+        if (state.isMobile) setMobileAssignPane("detail");
+        renderUsers();
+        renderAssignBuilder();
+      }
+
+      function toggleUserSelection(uid) {
+        if (state.selectedUserIds.has(uid)) state.selectedUserIds.delete(uid);
+        else state.selectedUserIds.add(uid);
+        if (state.selectedUserIds.size !== 1) state.jfOverrides = {};
+        if (state.isMobile && state.selectedUserIds.size === 0) {
+          setMobileAssignPane("list");
+        }
+        renderUsers();
+        renderAssignBuilder();
+        updateMobileMultiBar();
+      }
+
+      function getSelectedUsers() {
+        return state.users.filter((u) => state.selectedUserIds.has(u.id));
+      }
+
+      $("btnBackToOverview").addEventListener("click", () => {
+        state.selectedUserIds.clear();
+        if (state.isMobile) setMobileAssignPane("list");
+        renderUsers();
+        renderAssignBuilder();
+      });
+
+      function getFilteredUsers() {
+        const q = $("userSearch").value.trim().toLowerCase();
+        return state.users.filter((u) => {
+          const info = getUserPackages(u.id);
+          const disp = getUserDisplay(u);
+          if (state.userFilter === "assigned" && info.packages.length === 0) return false;
+          if (state.userFilter === "unassigned" && info.packages.length > 0) return false;
+          if (state.userFilter === "pending" && info.pendingCount === 0) return false;
+          if (state.userFilter === "revoked_pending" && !info.revokedPackages.some((r) => !r.acknowledged_at)) return false;
+          if (!q) return true;
+          if ((u.email || "").toLowerCase().includes(q)) return true;
+          if (disp.nickname.toLowerCase().includes(q)) return true;
+          if (disp.note.toLowerCase().includes(q)) return true;
+          if ((u.profiles || []).some((p) => (p.name || "").toLowerCase().includes(q))) return true;
+          return info.packages.some((p) => (p.name || "").toLowerCase().includes(q));
+        });
+      }
+
+      $("btnSelectAllVisible").addEventListener("click", () => {
+        for (const u of getFilteredUsers()) state.selectedUserIds.add(u.id);
+        renderUsers();
+        renderAssignBuilder();
+      });
+      $("btnClearSelection").addEventListener("click", () => {
+        state.selectedUserIds.clear();
+        renderUsers();
+        renderAssignBuilder();
+      });
+
+      // ---------------- USERS LIST ----------------
+      $("userSearch").addEventListener("input", renderUsers);
+      $("userFilterPills").querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.userFilter = btn.dataset.filter;
+          $("userFilterPills").querySelectorAll(".filter-pill").forEach((b) => {
+            b.classList.toggle("active", b.dataset.filter === state.userFilter);
+          });
+          renderUsers();
+        });
+      });
+
+      function renderUsers() {
+        // Drop any stale IDs (e.g. after delete)
+        const validIds = new Set(state.users.map((u) => u.id));
+        for (const id of Array.from(state.selectedUserIds)) {
+          if (!validIds.has(id)) state.selectedUserIds.delete(id);
+        }
+
+        const selCount = state.selectedUserIds.size;
+        $("multiSelectInfo").textContent =
+          selCount > 0 ? `${selCount} Account${selCount === 1 ? "" : "s"} gewählt` : "Tipp: Checkboxen für Sammel-Zuweisung";
+        $("btnClearSelection").classList.toggle("hidden", selCount === 0);
+
+        const filtered = getFilteredUsers();
+
+        if (!filtered.length) {
+          $("userList").innerHTML = `<div class="empty">Keine Accounts gefunden.</div>`;
+          return;
+        }
+
+        $("userList").innerHTML = filtered
+          .map((u) => {
+            const info = getUserPackages(u.id);
+            const disp = getUserDisplay(u);
+            const selected = state.selectedUserIds.has(u.id);
+            const providers = (u.providers || []).map((p) => `<span class="pill pill-muted pill-xs">${esc(p)}</span>`).join("");
+            return `
+              <div class="user-item ${selected ? "selected" : ""}" data-uid="${esc(u.id)}">
+                <div class="row-auto" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;">
+                  <div class="row-auto" style="align-items:flex-start;flex-wrap:nowrap;gap:9px;min-width:0;">
+                    <input type="checkbox" class="usr-check" data-uid="${esc(u.id)}" ${selected ? "checked" : ""} style="margin-top:3px;width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;" />
+                    <div style="min-width:0;">
+                      <div class="user-email">${esc(disp.primary)}</div>
+                      ${disp.secondary ? `<div class="muted mono" style="font-size:11px;word-break:break-all;">${esc(disp.secondary)}</div>` : ""}
+                      ${disp.note ? `<div class="muted" style="font-size:11px;color:#cbd5e1;margin-top:2px;">📝 ${esc(disp.note)}</div>` : ""}
+                    </div>
+                  </div>
+                  ${u.is_admin ? `<span class="pill pill-gold pill-xs">Admin</span>` : ""}
+                </div>
+                <div class="user-meta" style="padding-left:25px;">
+                  ${providers}
+                  ${u.email_confirmed_at ? `<span class="pill pill-green pill-xs">Bestätigt</span>` : `<span class="pill pill-muted pill-xs">Unbestätigt</span>`}
+                  ${u.vault_config ? `<span class="pill pill-purple pill-xs">E2EE Vault</span>` : ""}
+                </div>
+                <div class="user-pkgs" style="padding-left:25px;">
+                  ${renderPackagePills(info.packages, true)}
+                </div>
+                <div class="muted" style="margin-top:6px;padding-left:25px;">
+                  Profile: ${(u.profiles || []).map((p) => esc(p.name)).join(", ") || "—"} · Geräte: ${(u.devices || []).length}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        $("userList").querySelectorAll(".usr-check").forEach((cb) => {
+          cb.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleUserSelection(cb.dataset.uid);
+          });
+        });
+        $("userList").querySelectorAll(".user-item").forEach((el) => {
+          el.addEventListener("click", () => selectUser(el.dataset.uid));
+        });
+      }
+
+      // ---------------- ASSEMBLE KASTL-BACKUP V2 ----------------
+      function assembleBundle(redactSecrets = false) {
+        const selected = state.blocks.filter((b) => state.selectedBlockIds.has(b.id));
+        const sources = [];
+        const apiKeys = {};
+        const sourceSummary = [];
+
+        for (const b of selected) {
+          if (b.kind === "jellyfin") {
+            const ov = state.jfOverrides[b.id];
+            const userId = ov && ov.enabled && ov.userId.trim() ? ov.userId.trim() : b.userId;
+            const token = ov && ov.enabled && ov.accessToken.trim() ? ov.accessToken.trim() : b.accessToken;
+            sources.push({
+              jellyfin: {
+                _0: {
+                  id: b.id,
+                  name: b.name,
+                  baseUrl: b.baseUrl,
+                  userId: userId,
+                  accessToken: redactSecrets ? (token ? "••••••••" : "") : token,
+                  isEmby: !!b.isEmby,
+                  isPreferred: !!b.isPreferred,
+                },
+              },
+            });
+            sourceSummary.push({ id: b.id, kind: b.isEmby ? "emby" : "jellyfin", name: b.name });
+          } else if (b.kind === "xtream") {
+            sources.push({
+              xtream: {
+                _0: {
+                  id: b.id,
+                  name: b.name,
+                  serverUrl: b.serverUrl,
+                  username: b.username,
+                  password: redactSecrets ? (b.password ? "••••••••" : "") : b.password,
+                  preferHls: !!b.preferHls,
+                  timeZoneId: b.timeZoneId || "Europe/Vienna",
+                },
+              },
+            });
+            sourceSummary.push({ id: b.id, kind: "xtream", name: b.name });
+          } else if (b.kind === "m3u") {
+            sources.push({
+              m3u: {
+                _0: {
+                  id: b.id,
+                  name: b.name,
+                  playlistUrl: redactSecrets ? "https://•••/playlist.m3u" : b.playlistUrl,
+                  epgUrl: b.epgUrl ? (redactSecrets ? "https://•••/epg.xml" : b.epgUrl) : null,
+                  userAgent: b.userAgent || null,
+                  refreshHours: Number(b.refreshHours) || 24,
+                },
+              },
+            });
+            sourceSummary.push({ id: b.id, kind: "m3u", name: b.name });
+          } else if (b.kind === "tmdb") {
+            if (b.apiKey) apiKeys.tmdb = redactSecrets ? "••••••••" : b.apiKey;
+            sourceSummary.push({ id: b.id, kind: "tmdb", api_key: "tmdb", name: b.name });
+          } else if (b.kind === "omdb") {
+            if (b.apiKey) apiKeys.omdb = redactSecrets ? "••••••••" : b.apiKey;
+            sourceSummary.push({ id: b.id, kind: "omdb", api_key: "omdb", name: b.name });
+          } else if (b.kind === "apikeys") {
+            if (b.tmdb) apiKeys.tmdb = redactSecrets ? "••••••••" : b.tmdb;
+            if (b.omdb) apiKeys.omdb = redactSecrets ? "••••••••" : b.omdb;
+            sourceSummary.push({ id: b.id, kind: "apikeys", name: b.name });
+          }
+        }
+
+        const bundle = {
+          format: "kastl-backup",
+          version: 2,
+          exportedAtMs: Date.now(),
+          deviceName: "Kastl Admin",
+          credentialsIncluded: true,
+          sources,
+          shelves: [],
+          virtualChannels: [],
+          settings: {},
+          channelFolders: [],
+        };
+        if (Object.keys(apiKeys).length > 0) {
+          bundle.apiKeys = apiKeys;
+        }
+        return { bundle, sourceSummary };
+      }
+
+      function updateSelectionMeta() {
+        const selected = state.blocks.filter((b) => state.selectedBlockIds.has(b.id));
+        const targetUsers = getSelectedUsers();
+        $("selectedBlocksCount").textContent = `${selected.length} Baustein${selected.length === 1 ? "" : "e"} gewählt`;
+        if (!state.labelTouched) {
+          $("handoffLabel").value = selected.map((b) => b.name).join(" + ").slice(0, 128);
+        }
+        const canSend = selected.length > 0 && targetUsers.length > 0;
+        $("btnSendHandoff").disabled = !canSend;
+        $("btnSendHandoff").textContent =
+          targetUsers.length > 1
+            ? `🚀 An ${targetUsers.length} Benutzer zuweisen`
+            : "🚀 An User zuweisen";
+        $("btnDownloadBackup").disabled = selected.length === 0;
+        if (!$("previewBox").classList.contains("hidden")) {
+          const { bundle } = assembleBundle(!$("previewShowSecrets").checked);
+          $("jsonPreview").textContent = JSON.stringify(bundle, null, 2);
+        }
+      }
+
+      $("handoffLabel").addEventListener("input", () => {
+        state.labelTouched = $("handoffLabel").value.trim().length > 0;
+      });
+      $("btnTogglePreview").addEventListener("click", () => {
+        $("previewBox").classList.toggle("hidden");
+        updateSelectionMeta();
+      });
+      $("previewShowSecrets").addEventListener("change", updateSelectionMeta);
+
+      // ---------------- ASSIGN BUILDER ----------------
+      function renderAssignBuilder() {
+        const targetUsers = getSelectedUsers();
+        if (!targetUsers.length) {
+          $("noUserSelected").classList.remove("hidden");
+          $("assignBuilder").classList.add("hidden");
+          renderOverviewMatrix();
+          return;
+        }
+
+        const isMulti = targetUsers.length > 1;
+        const user = targetUsers[0];
+
+        $("noUserSelected").classList.add("hidden");
+        $("assignBuilder").classList.remove("hidden");
+
+        if (isMulti) {
+          $("selectedUserTitle").textContent = `Sammel-Zuweisung an ${targetUsers.length} Benutzer`;
+          $("selectedUserSub").textContent =
+            "Jeder ausgewählte Account erhält seine eigene, unabhängige Einmal-Übergabe.";
+          $("btnDeleteSelectedUser").classList.add("hidden");
+          $("userMetaBox").classList.add("hidden");
+          $("userHandoffsSection").classList.add("hidden");
+
+          $("selectedUserPackagesBox").innerHTML = `
+            <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Ausgewählte Empfänger (${targetUsers.length})</div>
+            <div class="row-auto" style="gap:6px;">
+              ${targetUsers
+                .map(
+                  (u) => `
+                    <span class="pill pill-blue">
+                      ${esc(getUserDisplay(u).primary)}
+                      <button type="button" class="btn-rm-target" data-uid="${esc(u.id)}" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-weight:700;">×</button>
+                    </span>
+                  `
+                )
+                .join("")}
+            </div>
+            <div class="muted" style="margin-top:8px;font-size:11px;">
+              Hinweis: Die Sammel-Zuweisung nutzt die Standard-Zugangsdaten jedes Bausteins. Für individuelle Jellyfin-Tokens pro Person einfach einen einzelnen Account anklicken.
+            </div>
+          `;
+          $("selectedUserPackagesBox").querySelectorAll(".btn-rm-target").forEach((btn) => {
+            btn.addEventListener("click", () => toggleUserSelection(btn.dataset.uid));
+          });
+        } else {
+          const disp = getUserDisplay(user);
+          $("selectedUserTitle").textContent = disp.label;
+          $("selectedUserSub").textContent =
+            `ID: ${user.id} · Registriert: ${fmtDate(user.created_at)} · Letzter Login: ${fmtDate(user.last_sign_in_at)}`;
+          $("btnDeleteSelectedUser").classList.remove("hidden");
+          $("btnDeleteSelectedUser").disabled = !!user.is_admin;
+          $("userMetaBox").classList.remove("hidden");
+          $("inputUserNickname").value = disp.nickname;
+          $("inputUserNote").value = disp.note;
+          $("userHandoffsSection").classList.remove("hidden");
+
+          // Render currently assigned & revoked packages box
+          const info = getUserPackages(user.id);
+          const pkgBox = $("selectedUserPackagesBox");
+          const revokedHtml = info.revokedPackages.length
+            ? `
+              <div style="margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);">
+                <div class="muted" style="font-size:11px;font-weight:700;margin-bottom:5px;">Entzogene Pakete (${info.revokedPackages.length})</div>
+                <div class="row-auto" style="gap:5px;">
+                  ${info.revokedPackages
+                    .map((r) => {
+                      const doneTxt = r.acknowledged_at ? `In App entfernt (${fmtDate(r.acknowledged_at)})` : "Entzug wartet auf App-Start";
+                      const lbl = r.label || (r.item_type === "api_key" ? r.item_key.toUpperCase() : r.item_key);
+                      return `<span class="pill pill-red pill-xs" title="${esc(doneTxt)}">✕ ${esc(lbl)} · ${r.acknowledged_at ? "entfernt" : "ausstehend"}</span>`;
+                    })
+                    .join("")}
+                </div>
+              </div>
+            `
+            : "";
+
+          if (!info.packages.length) {
+            pkgBox.innerHTML = `
+              <div class="row-auto" style="justify-content:space-between;">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">Aktuell zugewiesene Pakete</div>
+                  <div class="muted" style="margin-top:2px;">Diesem Account sind aktuell keine aktiven Pakete zugewiesen.</div>
+                </div>
+              </div>
+              ${revokedHtml}
+            `;
+          } else {
+            pkgBox.innerHTML = `
+              <div class="row-auto" style="justify-content:space-between;margin-bottom:8px;">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">Aktuell zugewiesene Pakete (${info.packages.length})</div>
+                  <div class="muted" style="font-size:11px;">Letzte aktive Zuweisung: ${fmtDate(info.latestActiveAt)} · <span style="color:#4ade80;">✓ Übernommen</span> / <span style="color:var(--accent-hover);">⏳ Ausstehend</span> · Klicke <strong>×</strong> zum Entziehen</div>
+                </div>
+                <button class="btn btn-sm btn-blue" id="btnPrecheckAssigned" type="button">Aktuelle Bausteine voranhaken</button>
+              </div>
+              <div class="row-auto" style="gap:6px;">
+                ${renderPackagePills(info.packages, false, user)}
+              </div>
+              ${revokedHtml}
+            `;
+            pkgBox.querySelectorAll(".btn-revoke-pkg").forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                revokePackageItem(btn.dataset.uid, btn.dataset.itype, btn.dataset.ikey, btn.dataset.label, btn.dataset.uemail);
+              });
+            });
+            $("btnPrecheckAssigned").addEventListener("click", () => {
+              let matched = 0;
+              state.selectedBlockIds.clear();
+              for (const p of info.packages) {
+                const found = state.blocks.find((b) => {
+                  if (p.id && b.id === p.id) return true;
+                  if ((p.kind === "tmdb" || p.kind === "omdb") && b.kind === p.kind) return true;
+                  const bKind = b.kind === "jellyfin" && b.isEmby ? "emby" : b.kind;
+                  return bKind === p.kind && b.name.toLowerCase() === (p.name || "").toLowerCase();
+                });
+                if (found) {
+                  state.selectedBlockIds.add(found.id);
+                  matched++;
+                }
+              }
+              state.labelTouched = false;
+              renderAssignBuilder();
+              if (matched > 0) {
+                toast(`${matched} bestehende(r) Baustein(e) vorausgewählt.`, "ok");
+              } else {
+                toast("Keine passenden Bausteine in der lokalen Bibliothek gefunden.", "err");
+              }
+            });
+          }
+        }
+
+        renderPresets();
+
+        if (!state.blocks.length) {
+          $("assignBlocksContainer").innerHTML = `
+            <div class="empty">
+              Noch keine Bausteine angelegt. Klicke auf <strong>+ Bausteine verwalten</strong> oder importiere deine bestehende <code>kastl-backup.json</code>.
+            </div>`;
+        } else {
+          const groups = [
+            { kind: "jellyfin", title: "🎬 Jellyfin / Emby Server", pill: "pill-purple" },
+            { kind: "xtream", title: "📺 IPTV Xtream Codes", pill: "pill-blue" },
+            { kind: "m3u", title: "📡 M3U Playlists", pill: "pill-green" },
+            { kind: "tmdb", title: "🔑 TMDB Metadaten-Key", pill: "pill-gold" },
+            { kind: "omdb", title: "⭐ OMDb Metadaten-Key", pill: "pill-gold" },
+          ];
+
+          $("assignBlocksContainer").innerHTML = groups
+            .map((g) => {
+              const items = state.blocks.filter((b) => b.kind === g.kind);
+              if (!items.length) return "";
+              return `
+                <div style="margin-bottom:14px;">
+                  <div class="muted" style="font-weight:700;margin-bottom:8px;">${g.title}</div>
+                  <div class="block-grid">
+                    ${items
+                      .map((b) => {
+                        const checked = state.selectedBlockIds.has(b.id);
+                        const ov = state.jfOverrides[b.id] || { enabled: false, userId: "", accessToken: "" };
+                        let sub = "";
+                        if (b.kind === "jellyfin") sub = `${esc(b.baseUrl)} · User: ${esc(b.userId || "—")}`;
+                        if (b.kind === "xtream") sub = `${esc(b.serverUrl)} · ${esc(b.username)}`;
+                        if (b.kind === "m3u") sub = esc(b.playlistUrl);
+                        if (b.kind === "tmdb") sub = b.apiKey ? "TMDB Key gespeichert (••••••••)" : "Key fehlt";
+                        if (b.kind === "omdb") sub = b.apiKey ? "OMDb Key gespeichert (••••••••)" : "Key fehlt";
+                        return `
+                          <div class="block-card ${checked ? "checked" : ""}" data-bid="${esc(b.id)}">
+                            <label class="check-row" style="align-items:flex-start;">
+                              <input type="checkbox" class="blk-check" data-bid="${esc(b.id)}" ${checked ? "checked" : ""} />
+                              <div style="flex:1;min-width:0;">
+                                <div class="block-title">
+                                  <span>${esc(b.name)}</span>
+                                  <span class="pill ${g.pill}">${b.kind === "jellyfin" && b.isEmby ? "Emby" : esc(b.kind)}</span>
+                                </div>
+                                <div class="muted mono" style="margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sub}</div>
+                              </div>
+                            </label>
+                            ${
+                              checked && b.kind === "jellyfin" && !isMulti
+                                ? `
+                                  <div class="override-box">
+                                    <label class="check-row muted">
+                                      <input type="checkbox" class="jf-ov-toggle" data-bid="${esc(b.id)}" ${ov.enabled ? "checked" : ""} />
+                                      Eigener Jellyfin-User/Token für diesen Account
+                                    </label>
+                                    ${
+                                      ov.enabled
+                                        ? `
+                                          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+                                            <input class="input mono jf-ov-uid" data-bid="${esc(b.id)}" placeholder="User-ID für ${esc(user.email || "User")}" value="${esc(ov.userId)}" />
+                                            <input class="input mono jf-ov-tok" data-bid="${esc(b.id)}" type="password" placeholder="Access-Token für ${esc(user.email || "User")}" value="${esc(ov.accessToken)}" />
+                                          </div>
+                                        `
+                                        : ""
+                                    }
+                                  </div>
+                                `
+                                : ""
+                            }
+                          </div>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          $("assignBlocksContainer").querySelectorAll(".blk-check").forEach((cb) => {
+            cb.addEventListener("change", () => {
+              if (cb.checked) state.selectedBlockIds.add(cb.dataset.bid);
+              else state.selectedBlockIds.delete(cb.dataset.bid);
+              renderAssignBuilder();
+            });
+          });
+          $("assignBlocksContainer").querySelectorAll(".jf-ov-toggle").forEach((cb) => {
+            cb.addEventListener("change", () => {
+              const cur = state.jfOverrides[cb.dataset.bid] || { enabled: false, userId: "", accessToken: "" };
+              cur.enabled = cb.checked;
+              state.jfOverrides[cb.dataset.bid] = cur;
+              renderAssignBuilder();
+            });
+          });
+          $("assignBlocksContainer").querySelectorAll(".jf-ov-uid").forEach((inp) => {
+            inp.addEventListener("input", () => {
+              const cur = state.jfOverrides[inp.dataset.bid] || { enabled: true, userId: "", accessToken: "" };
+              cur.userId = inp.value;
+              state.jfOverrides[inp.dataset.bid] = cur;
+              updateSelectionMeta();
+            });
+          });
+          $("assignBlocksContainer").querySelectorAll(".jf-ov-tok").forEach((inp) => {
+            inp.addEventListener("input", () => {
+              const cur = state.jfOverrides[inp.dataset.bid] || { enabled: true, userId: "", accessToken: "" };
+              cur.accessToken = inp.value;
+              state.jfOverrides[inp.dataset.bid] = cur;
+              updateSelectionMeta();
+            });
+          });
+        }
+
+        updateSelectionMeta();
+
+        // User-specific handoffs (single user mode only)
+        if (!isMulti) {
+          const userHandoffs = state.handoffs.filter((h) => h.user_id === user.id);
+          $("userHandoffsList").innerHTML = renderHandoffRows(userHandoffs, false);
+          bindRevokeButtons($("userHandoffsList"));
+        }
+      }
+
+      $("btnSendHandoff").addEventListener("click", async () => {
+        const targetUsers = getSelectedUsers();
+        if (!targetUsers.length) return;
+        const { bundle, sourceSummary } = assembleBundle(false);
+        if (!sourceSummary.length) return toast("Bitte mindestens einen Baustein wählen.", "err");
+        const label = $("handoffLabel").value.trim() || "Kastl Konfiguration";
+        const ttlHours = Number($("handoffTtl").value) || 0;
+        const reusable = ttlHours === 0;
+
+        $("btnSendHandoff").disabled = true;
+        let okCount = 0;
+        const failed = [];
+        try {
+          for (let i = 0; i < targetUsers.length; i++) {
+            const u = targetUsers[i];
+            if (targetUsers.length > 1) {
+              $("btnSendHandoff").textContent = `Sende ${i + 1} / ${targetUsers.length}...`;
+            }
+            try {
+              await adminCall("create_handoff", {
+                target_user_id: u.id,
+                label,
+                source_summary: sourceSummary,
+                bundle_json: bundle,
+                reusable,
+                ttl_hours: reusable ? null : ttlHours,
+              });
+              okCount++;
+            } catch (err) {
+              failed.push(`${u.email || u.id}: ${err.message}`);
+            }
+          }
+          if (okCount > 0) {
+            const who =
+              targetUsers.length === 1
+                ? targetUsers[0].email || targetUsers[0].id
+                : `${okCount} von ${targetUsers.length} Benutzern`;
+            const modeTxt = reusable ? "dauerhaft abrufbar" : `${ttlHours}h gültig`;
+            toast(`Paket „${label}“ an ${who} zugewiesen (${modeTxt}).`, "ok");
+          }
+          if (failed.length > 0) {
+            toast(`Fehlgeschlagen bei ${failed.length}: ${failed[0]}`, "err");
+          }
+          await refreshServerData();
+        } finally {
+          updateSelectionMeta();
+        }
+      });
+
+      $("btnDownloadBackup").addEventListener("click", () => {
+        const { bundle } = assembleBundle(false);
+        const targetUsers = getSelectedUsers();
+        const slug =
+          targetUsers.length === 1
+            ? (targetUsers[0].email || "kastl").split("@")[0].replace(/[^a-z0-9_-]/gi, "_")
+            : "paket";
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `kastl-backup-${slug}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast(`Datei kastl-backup-${slug}.json heruntergeladen.`, "ok");
+      });
+
+      $("btnSaveUserMeta").addEventListener("click", () => {
+        const targetUsers = getSelectedUsers();
+        if (targetUsers.length !== 1) return;
+        const uid = targetUsers[0].id;
+        const nickname = $("inputUserNickname").value.trim();
+        const note = $("inputUserNote").value.trim();
+        if (!nickname && !note) delete state.userMeta[uid];
+        else state.userMeta[uid] = { nickname, note };
+        saveUserMeta();
+        renderUsers();
+        renderAssignBuilder();
+        toast("Lokaler Spitzname & Notiz gespeichert.", "ok");
+      });
+
+      function renderPresets() {
+        const host = $("presetsList");
+        if (!host) return;
+        if (!state.presets.length) {
+          host.innerHTML = `<span class="muted" style="font-size:11px;">Noch keine Vorlagen. Hake unten Bausteine an, gib oben einen Namen ein und speichere sie als 1-Klick-Vorlage.</span>`;
+          return;
+        }
+        const validBlockIds = new Set(state.blocks.map((b) => b.id));
+        host.innerHTML = state.presets
+          .map((p) => {
+            const count = p.blockIds.filter((id) => validBlockIds.has(id)).length;
+            return `
+              <span class="pill pill-blue" style="cursor:pointer;padding-right:6px;">
+                <span class="preset-apply" data-pid="${esc(p.id)}">⚡ ${esc(p.name)} (${count})</span>
+                <button type="button" class="preset-del" data-pid="${esc(p.id)}" title="Vorlage löschen" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 0 0 5px;font-weight:800;opacity:0.8;">×</button>
+              </span>
+            `;
+          })
+          .join("");
+        host.querySelectorAll(".preset-apply").forEach((el) => {
+          el.addEventListener("click", () => {
+            const preset = state.presets.find((x) => x.id === el.dataset.pid);
+            if (!preset) return;
+            const validIds = new Set(state.blocks.map((b) => b.id));
+            state.selectedBlockIds = new Set(preset.blockIds.filter((id) => validIds.has(id)));
+            state.labelTouched = false;
+            renderAssignBuilder();
+            toast(`Vorlage „${preset.name}“ geladen (${state.selectedBlockIds.size} Bausteine).`, "ok");
+          });
+        });
+        host.querySelectorAll(".preset-del").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const preset = state.presets.find((x) => x.id === btn.dataset.pid);
+            if (!preset) return;
+            const ok = await askConfirm("Vorlage löschen?", `Paket-Vorlage „${preset.name}“ wirklich löschen?`, "Löschen", true);
+            if (!ok) return;
+            state.presets = state.presets.filter((x) => x.id !== preset.id);
+            savePresets();
+            renderPresets();
+            toast(`Vorlage „${preset.name}“ gelöscht.`);
+          });
+        });
+      }
+
+      $("btnSavePreset").addEventListener("click", () => {
+        const name = $("inputPresetName").value.trim();
+        const blockIds = Array.from(state.selectedBlockIds);
+        if (!blockIds.length) return toast("Bitte zuerst mindestens einen Baustein unten anhaken.", "err");
+        if (!name) return toast("Bitte einen Namen für die Vorlage eingeben.", "err");
+        const existingIdx = state.presets.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+        if (existingIdx >= 0) {
+          state.presets[existingIdx] = { ...state.presets[existingIdx], name, blockIds };
+        } else {
+          state.presets.push({ id: uuid(), name, blockIds });
+        }
+        savePresets();
+        $("inputPresetName").value = "";
+        renderPresets();
+        toast(`Vorlage „${name}“ gespeichert (${blockIds.length} Bausteine).`, "ok");
+      });
+
+      $("btnDeleteSelectedUser").addEventListener("click", async () => {
+        const targetUsers = getSelectedUsers();
+        if (targetUsers.length !== 1) return;
+        const user = targetUsers[0];
+        if (!user || user.is_admin) return;
+        const ok = await askConfirm(
+          "Account endgültig löschen?",
+          `Account „${getUserDisplay(user).label}“ wirklich UNWIDERRUFLICH löschen?\n\nAlle Profile, Watch-Progress, Vault-Daten und Profilfotos dieses Users werden entfernt.`,
+          "Endgültig löschen",
+          true
+        );
+        if (!ok) return;
+        try {
+          await adminCall("delete_user", { target_user_id: user.id });
+          toast(`Account ${user.email || user.id} gelöscht.`, "ok");
+          state.selectedUserIds.delete(user.id);
+          delete state.userMeta[user.id];
+          saveUserMeta();
+          await refreshServerData();
+        } catch (err) {
+          toast(`Löschen fehlgeschlagen: ${err.message}`, "err");
+        }
+      });
+
+      // ---------------- HANDOFFS RENDERING ----------------
+      function statusPill(st, h = null) {
+        if (st === "pending" && h && h.reusable) {
+          const cnt = Number(h.claim_count || 0);
+          if (cnt > 0) {
+            return `<span class="pill pill-green">✓ Dauerhaft (${cnt}× abgerufen)</span>`;
+          }
+          return `<span class="pill pill-gold">⏳ Dauerhaft bereit</span>`;
+        }
+        const map = {
+          pending: ["Ausstehend", "pill-gold"],
+          claimed: ["Übernommen", "pill-green"],
+          dismissed: ["Abgelehnt", "pill-muted"],
+          expired: ["Abgelaufen", "pill-muted"],
+          revoked: ["Widerrufen", "pill-red"],
+        };
+        const [txt, cls] = map[st] || [st, "pill-muted"];
+        return `<span class="pill ${cls}">${esc(txt)}</span>`;
+      }
+
+      function renderHandoffRows(list, includeUserCol) {
+        if (!list.length) {
+          return `<div class="empty">Noch keine Übergaben vorhanden.</div>`;
+        }
+        const emailById = new Map(state.users.map((u) => [u.id, u.email || u.id]));
+        return `
+          <table>
+            <thead>
+              <tr>
+                ${includeUserCol ? "<th>User</th>" : ""}
+                <th>Bezeichnung &amp; Bausteine</th>
+                <th>Status</th>
+                <th>Erstellt / Gültig bis</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list
+                .map((h) => {
+                  const pills = (h.source_summary || [])
+                    .map((s) => `<span class="pill pill-muted">${esc(s.kind)}: ${esc(s.name)}</span>`)
+                    .join(" ");
+                  return `
+                    <tr>
+                      ${includeUserCol ? `<td class="mono">${esc(emailById.get(h.user_id) || h.user_id)}</td>` : ""}
+                      <td>
+                        <div style="font-weight:600;margin-bottom:4px;">${esc(h.label)}</div>
+                        <div class="row-auto">${pills}</div>
+                      </td>
+                      <td>${statusPill(h.status, h)}</td>
+                      <td class="muted">
+                        Erstellt: ${fmtDate(h.created_at)}<br />
+                        ${h.claimed_at ? `Zuletzt abgerufen: ${fmtDate(h.claimed_at)}` : h.expires_at ? `Läuft ab: ${fmtDate(h.expires_at)}` : "Kein Ablauf (dauerhaft)"}
+                      </td>
+                      <td>
+                        ${
+                          h.status === "pending"
+                            ? `<button class="btn btn-danger btn-xs btn-revoke" data-hid="${esc(h.id)}" type="button">Widerrufen</button>`
+                            : `<span class="muted">Payload gelöscht</span>`
+                        }
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function bindRevokeButtons(root) {
+        root.querySelectorAll(".btn-revoke").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              await adminCall("revoke_handoff", { handoff_id: btn.dataset.hid });
+              toast("Übergabe widerrufen und Payload gelöscht.", "ok");
+              await refreshServerData();
+            } catch (err) {
+              toast(`Widerrufen fehlgeschlagen: ${err.message}`, "err");
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      function renderAllHandoffs() {
+        $("allHandoffsTable").innerHTML = renderHandoffRows(state.handoffs, true);
+        bindRevokeButtons($("allHandoffsTable"));
+      }
+
+      // ---------------- BLOCK LIBRARY ----------------
+      function renderLibrary() {
+        $("blockCountBadge").textContent = String(state.blocks.length);
+
+        const kindMeta = {
+          jellyfin: { label: "Jellyfin / Emby", pill: "pill-purple" },
+          xtream: { label: "IPTV Xtream", pill: "pill-blue" },
+          m3u: { label: "M3U", pill: "pill-green" },
+          tmdb: { label: "TMDB Key", pill: "pill-gold" },
+          omdb: { label: "OMDb Key", pill: "pill-gold" },
+        };
+
+        const sourceBlocks = state.blocks.filter((b) => b.kind === "jellyfin" || b.kind === "xtream" || b.kind === "m3u");
+        const metadataBlocks = state.blocks.filter((b) => b.kind === "tmdb" || b.kind === "omdb");
+
+        $("sourceBlocksCountBadge").textContent = String(sourceBlocks.length);
+        $("metadataBlocksCountBadge").textContent = String(metadataBlocks.length);
+
+        function renderCardList(items, emptyHtml) {
+          if (!items.length) return `<div class="empty">${emptyHtml}</div>`;
+          return `
+            <div class="block-grid">
+              ${items
+                .map((b) => {
+                  const km = kindMeta[b.kind] || { label: b.kind, pill: "pill-muted" };
+                  let lines = [];
+                  if (b.kind === "jellyfin") {
+                    lines.push(`URL: ${esc(b.baseUrl)}`);
+                    lines.push(`User-ID: ${esc(b.userId || "—")}`);
+                    lines.push(`Token: ${b.accessToken ? "•••••••• (gespeichert)" : "fehlt"}`);
+                  } else if (b.kind === "xtream") {
+                    lines.push(`Server: ${esc(b.serverUrl)}`);
+                    lines.push(`User: ${esc(b.username)} · Passwort: ${b.password ? "••••••" : "leer"}`);
+                    lines.push(`HLS: ${b.preferHls ? "Ja" : "Nein"} · TZ: ${esc(b.timeZoneId || "Europe/Vienna")}`);
+                  } else if (b.kind === "m3u") {
+                    lines.push(`Playlist: ${esc(b.playlistUrl)}`);
+                    if (b.epgUrl) lines.push(`EPG: ${esc(b.epgUrl)}`);
+                    lines.push(`Refresh: alle ${b.refreshHours || 24}h`);
+                  } else if (b.kind === "tmdb") {
+                    lines.push(`TMDB Key: ${b.apiKey ? "•••••••• (gespeichert)" : "fehlt"}`);
+                  } else if (b.kind === "omdb") {
+                    lines.push(`OMDb Key: ${b.apiKey ? "•••••••• (gespeichert)" : "fehlt"}`);
+                  }
+                  const xtSt = b.kind === "xtream" ? state.xtreamStatus[b.id] : null;
+                  return `
+                    <div class="block-card">
+                      <div class="block-title">
+                        <span>${esc(b.name)}</span>
+                        <span class="pill ${km.pill}">${b.kind === "jellyfin" && b.isEmby ? "Emby" : km.label}</span>
+                      </div>
+                      <div class="muted mono" style="display:flex;flex-direction:column;gap:3px;word-break:break-all;">
+                        ${lines.map((l) => `<div>${l}</div>`).join("")}
+                      </div>
+                      ${xtSt ? `<div style="margin-top:6px;padding:7px 9px;border-radius:7px;background:var(--bg-input);border:1px solid var(--border);font-size:12px;">${xtSt.html}</div>` : ""}
+                      <div class="row-auto" style="margin-top:auto;padding-top:10px;">
+                        ${b.kind === "xtream" ? `<button class="btn btn-blue btn-xs btn-xt-status" data-bid="${esc(b.id)}" type="button">📡 Status</button>` : ""}
+                        <button class="btn btn-xs btn-edit-blk" data-bid="${esc(b.id)}" type="button">Bearbeiten</button>
+                        <button class="btn btn-xs btn-dup-blk" data-bid="${esc(b.id)}" type="button">Duplizieren</button>
+                        <button class="btn btn-danger btn-xs btn-del-blk" data-bid="${esc(b.id)}" type="button">Löschen</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+        }
+
+        function bindBlockCardActions(root) {
+          root.querySelectorAll(".btn-xt-status").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const b = state.blocks.find((x) => x.id === btn.dataset.bid);
+              if (b) checkXtreamStatus(b);
+            });
+          });
+          root.querySelectorAll(".btn-edit-blk").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const b = state.blocks.find((x) => x.id === btn.dataset.bid);
+              if (b) openBlockModal(b.kind, b);
+            });
+          });
+          root.querySelectorAll(".btn-dup-blk").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const b = state.blocks.find((x) => x.id === btn.dataset.bid);
+              if (!b) return;
+              const copy = { ...b, id: uuid(), name: `${b.name} (Kopie)` };
+              state.blocks.push(copy);
+              saveLocalBlocks();
+              renderLibrary();
+              toast(`Baustein „${copy.name}“ dupliziert.`, "ok");
+            });
+          });
+          root.querySelectorAll(".btn-del-blk").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const b = state.blocks.find((x) => x.id === btn.dataset.bid);
+              if (!b) return;
+              const ok = await askConfirm(
+                "Baustein löschen?",
+                `Baustein „${b.name}“ aus der lokalen Bibliothek entfernen?\n\n(Bestehende Zuweisungen in den Apps bleiben unberührt; zum Entfernen aus Apps nutze „×“ im Tab User & Bausteine zuweisen.)`,
+                "Löschen",
+                true
+              );
+              if (!ok) return;
+              state.blocks = state.blocks.filter((x) => x.id !== b.id);
+              state.selectedBlockIds.delete(b.id);
+              saveLocalBlocks();
+              renderLibrary();
+              renderAssignBuilder();
+              toast(`Baustein „${b.name}“ entfernt.`);
+            });
+          });
+        }
+
+        $("librarySourcesContainer").innerHTML = renderCardList(
+          sourceBlocks,
+          `<p style="margin:0 0 4px;font-weight:700;color:var(--text);">Noch keine Quellen-Bausteine angelegt</p><p class="muted" style="margin:0;">Füge oben deine Jellyfin-/Emby-Server, IPTV-Xtream-Zugänge oder M3U-Playlists hinzu.</p>`
+        );
+        $("libraryMetadataContainer").innerHTML = renderCardList(
+          metadataBlocks,
+          `<p style="margin:0 0 4px;font-weight:700;color:var(--text);">Noch keine Metadaten-Bausteine angelegt</p><p class="muted" style="margin:0;">Füge oben deinen TMDB- und/oder OMDb-API-Schlüssel als eigenes Paket hinzu.</p>`
+        );
+
+        bindBlockCardActions($("librarySourcesContainer"));
+        bindBlockCardActions($("libraryMetadataContainer"));
+      }
+
+      // ---------------- QUICK MULTI-USER ASSIGN MODAL ----------------
+      function openQuickAssignModal(blockId) {
+        const block = state.blocks.find((b) => b.id === blockId);
+        if (!block) return;
+        state.qaBlockId = blockId;
+        state.qaUserIds = new Set();
+        $("qaTitle").textContent = `„${block.name}“ an Benutzer zuweisen`;
+        $("qaSubtitle").textContent = `Wähle einen oder mehrere Accounts aus — jeder erhält eine eigene Einmal-Übergabe.`;
+        $("qaLabel").value = block.name;
+        $("qaSearch").value = "";
+        $("quickAssignBackdrop").classList.add("open");
+        renderQuickAssignUsers();
+      }
+
+      function closeQuickAssignModal() {
+        $("quickAssignBackdrop").classList.remove("open");
+        state.qaBlockId = null;
+        state.qaUserIds.clear();
+      }
+
+      function renderQuickAssignUsers() {
+        const block = state.blocks.find((b) => b.id === state.qaBlockId);
+        if (!block) return;
+        const assignees = new Map(getBlockAssignees(block).map((a) => [a.user_id, a]));
+        const q = $("qaSearch").value.trim().toLowerCase();
+        const list = state.users.filter((u) => !q || (u.email || "").toLowerCase().includes(q));
+
+        $("qaSelectedCount").textContent = `${state.qaUserIds.size} Benutzer gewählt`;
+        $("btnSubmitQa").disabled = state.qaUserIds.size === 0;
+        $("btnSubmitQa").textContent =
+          state.qaUserIds.size > 0 ? `🚀 An ${state.qaUserIds.size} Benutzer zuweisen` : "🚀 Zuweisen";
+
+        if (!list.length) {
+          $("qaUserList").innerHTML = `<div class="empty">Keine Benutzer gefunden.</div>`;
+          return;
+        }
+
+        $("qaUserList").innerHTML = list
+          .map((u) => {
+            const checked = state.qaUserIds.has(u.id);
+            const existing = assignees.get(u.id);
+            const badge = existing
+              ? existing.status === "claimed"
+                ? `<span class="pill pill-green pill-xs">✓ bereits übernommen</span>`
+                : `<span class="pill pill-gold pill-xs">⏳ Übergabe offen</span>`
+              : `<span class="pill pill-muted pill-xs">noch nicht zugewiesen</span>`;
+            return `
+              <label class="check-row" style="padding:8px 10px;border-radius:8px;border:1px solid ${checked ? "var(--accent)" : "var(--border)"};background:${checked ? "rgba(245,158,11,0.08)" : "var(--bg-input)"};justify-content:space-between;">
+                <span class="row-auto" style="gap:8px;min-width:0;">
+                  <input type="checkbox" class="qa-u-cb" data-uid="${esc(u.id)}" ${checked ? "checked" : ""} />
+                  <span style="font-weight:600;word-break:break-all;">${esc(u.email || u.id)}</span>
+                </span>
+                ${badge}
+              </label>
+            `;
+          })
+          .join("");
+
+        $("qaUserList").querySelectorAll(".qa-u-cb").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            if (cb.checked) state.qaUserIds.add(cb.dataset.uid);
+            else state.qaUserIds.delete(cb.dataset.uid);
+            renderQuickAssignUsers();
+          });
+        });
+      }
+
+      $("qaSearch").addEventListener("input", renderQuickAssignUsers);
+      $("btnCloseQa").addEventListener("click", closeQuickAssignModal);
+      $("btnCancelQa").addEventListener("click", closeQuickAssignModal);
+      $("quickAssignBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("quickAssignBackdrop")) closeQuickAssignModal();
+      });
+      $("btnQaSelectAll").addEventListener("click", () => {
+        for (const u of state.users) state.qaUserIds.add(u.id);
+        renderQuickAssignUsers();
+      });
+      $("btnQaSelectNone").addEventListener("click", () => {
+        state.qaUserIds.clear();
+        renderQuickAssignUsers();
+      });
+      $("btnQaSelectUnassigned").addEventListener("click", () => {
+        const block = state.blocks.find((b) => b.id === state.qaBlockId);
+        if (!block) return;
+        const assignedIds = new Set(getBlockAssignees(block).map((a) => a.user_id));
+        state.qaUserIds.clear();
+        for (const u of state.users) {
+          if (!assignedIds.has(u.id)) state.qaUserIds.add(u.id);
+        }
+        renderQuickAssignUsers();
+      });
+      $("btnSubmitQa").addEventListener("click", async () => {
+        const block = state.blocks.find((b) => b.id === state.qaBlockId);
+        const targets = state.users.filter((u) => state.qaUserIds.has(u.id));
+        if (!block || !targets.length) return;
+
+        // Build bundle for just this single block cleanly
+        const prevSelected = new Set(state.selectedBlockIds);
+        const prevOv = state.jfOverrides;
+        state.selectedBlockIds = new Set([block.id]);
+        state.jfOverrides = {};
+        const { bundle, sourceSummary } = assembleBundle(false);
+        state.selectedBlockIds = prevSelected;
+        state.jfOverrides = prevOv;
+
+        const label = $("qaLabel").value.trim() || block.name;
+        const ttlHours = Number($("qaTtl").value) || 24;
+
+        $("btnSubmitQa").disabled = true;
+        let okCount = 0;
+        const failed = [];
+        try {
+          for (let i = 0; i < targets.length; i++) {
+            const u = targets[i];
+            $("btnSubmitQa").textContent = `Sende ${i + 1} / ${targets.length}...`;
+            try {
+              await adminCall("create_handoff", {
+                target_user_id: u.id,
+                label,
+                source_summary: sourceSummary,
+                bundle_json: bundle,
+                ttl_hours: ttlHours,
+              });
+              okCount++;
+            } catch (err) {
+              failed.push(`${u.email || u.id}: ${err.message}`);
+            }
+          }
+          if (okCount > 0) {
+            toast(`„${label}“ an ${okCount} von ${targets.length} Benutzern zugewiesen (${ttlHours}h gültig).`, "ok");
+          }
+          if (failed.length > 0) {
+            toast(`Fehlgeschlagen bei ${failed.length}: ${failed[0]}`, "err");
+          }
+          closeQuickAssignModal();
+          await refreshServerData();
+        } finally {
+          $("btnSubmitQa").disabled = false;
+        }
+      });
+
+      // ---------------- BLOCK MODAL ----------------
+      $("btnAddJellyfin").addEventListener("click", () => openBlockModal("jellyfin"));
+      $("btnAddXtream").addEventListener("click", () => openBlockModal("xtream"));
+      $("btnAddM3u").addEventListener("click", () => openBlockModal("m3u"));
+      $("btnAddTmdb").addEventListener("click", () => openBlockModal("tmdb"));
+      $("btnAddOmdb").addEventListener("click", () => openBlockModal("omdb"));
+      $("btnCloseModal").addEventListener("click", closeBlockModal);
+      $("btnCancelModal").addEventListener("click", closeBlockModal);
+      $("blockModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("blockModalBackdrop")) closeBlockModal();
+      });
+
+      function openBlockModal(kind, existing = null) {
+        $("mBlockId").value = existing ? existing.id : "";
+        $("mBlockKind").value = kind;
+        $("mName").value = existing ? existing.name : (kind === "tmdb" ? "TMDB Metadaten" : kind === "omdb" ? "OMDb Metadaten" : "");
+
+        const titles = {
+          jellyfin: existing ? "Jellyfin / Emby Baustein bearbeiten" : "Neuer Jellyfin / Emby Baustein",
+          xtream: existing ? "IPTV Xtream Baustein bearbeiten" : "Neuer IPTV Xtream Baustein",
+          m3u: existing ? "M3U Baustein bearbeiten" : "Neuer M3U Baustein",
+          tmdb: existing ? "TMDB Metadaten-Paket bearbeiten" : "Neues TMDB Metadaten-Paket",
+          omdb: existing ? "OMDb Metadaten-Paket bearbeiten" : "Neues OMDb Metadaten-Paket",
+        };
+        $("modalTitle").textContent = titles[kind] || "Baustein";
+
+        $("fieldsJellyfin").classList.toggle("hidden", kind !== "jellyfin");
+        $("fieldsXtream").classList.toggle("hidden", kind !== "xtream");
+        $("fieldsM3u").classList.toggle("hidden", kind !== "m3u");
+        $("fieldsTmdb").classList.toggle("hidden", kind !== "tmdb");
+        $("fieldsOmdb").classList.toggle("hidden", kind !== "omdb");
+
+        $("mJfUrl").value = existing?.baseUrl || "";
+        $("mJfUserId").value = existing?.userId || "";
+        $("mJfToken").value = existing?.accessToken || "";
+        $("mJfIsEmby").checked = !!existing?.isEmby;
+        $("mJfPreferred").checked = !!existing?.isPreferred;
+        $("mJfAuthUser").value = "";
+        $("mJfAuthPw").value = "";
+
+        $("mXtUrl").value = existing?.serverUrl || "";
+        $("mXtUser").value = existing?.username || "";
+        $("mXtPass").value = existing?.password || "";
+        $("mXtTz").value = existing?.timeZoneId || "Europe/Vienna";
+        $("mXtHls").checked = !!existing?.preferHls;
+
+        $("mM3uUrl").value = existing?.playlistUrl || "";
+        $("mM3uEpg").value = existing?.epgUrl || "";
+        $("mM3uUa").value = existing?.userAgent || "";
+        $("mM3uRefresh").value = existing?.refreshHours || 24;
+
+        $("mKeyTmdb").value = kind === "tmdb" ? existing?.apiKey || "" : "";
+        $("mKeyOmdb").value = kind === "omdb" ? existing?.apiKey || "" : "";
+
+        showModalError("");
+        $("blockModalBackdrop").classList.add("open");
+        $("mName").focus();
+      }
+
+      function closeBlockModal() {
+        showModalError("");
+        $("blockModalBackdrop").classList.remove("open");
+      }
+
+      $("btnFetchJfToken").addEventListener("click", async () => {
+        showModalError("");
+        const baseUrl = normalizeUrl($("mJfUrl").value);
+        if (baseUrl) $("mJfUrl").value = baseUrl;
+        const username = $("mJfAuthUser").value.trim();
+        const pw = $("mJfAuthPw").value;
+        if (!baseUrl || !username) {
+          const msg = "Bitte zuerst Jellyfin Server-URL und Benutzernamen eingeben.";
+          showModalError(msg);
+          return toast(msg, "err");
+        }
+        $("btnFetchJfToken").disabled = true;
+        try {
+          const res = await fetch(`${baseUrl}/Users/AuthenticateByName`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization:
+                'MediaBrowser Client="Kastl Admin", Device="Browser", DeviceId="kastl-admin-local", Version="1.0.0"',
+            },
+            body: JSON.stringify({ Username: username, Pw: pw }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data.AccessToken || !data.User?.Id) throw new Error("Unerwartete Antwort vom Server");
+          $("mJfUserId").value = data.User.Id;
+          $("mJfToken").value = data.AccessToken;
+          showModalError("");
+          toast("Jellyfin User-ID & Access-Token erfolgreich abgerufen!", "ok");
+        } catch (err) {
+          const msg = `Direktabruf nicht möglich (${err.message}). Tipp: Bei CORS-Sperre einfach User-ID & API-Key manuell aus Jellyfin eintragen oder über „Aus kastl-backup.json importieren“ übernehmen.`;
+          showModalError(msg);
+          toast(msg, "err");
+        } finally {
+          $("btnFetchJfToken").disabled = false;
+        }
+      });
+
+      function saveCurrentBlock() {
+        showModalError("");
+        try {
+          const id = $("mBlockId").value || uuid();
+          const kind = $("mBlockKind").value;
+          const name = $("mName").value.trim();
+          if (!name) {
+            showModalError("Bitte einen Baustein-Namen eingeben.");
+            return toast("Bitte einen Namen eingeben.", "err");
+          }
+
+          let block = { id, kind, name };
+          if (kind === "jellyfin") {
+            const baseUrl = normalizeUrl($("mJfUrl").value);
+            const userId = $("mJfUserId").value.trim();
+            const accessToken = $("mJfToken").value.trim();
+            if (!baseUrl) {
+              showModalError("Bitte eine Jellyfin Server-URL eingeben (z. B. https://jellyfin.meinedomain.at).");
+              return toast("Bitte Jellyfin Server-URL eingeben.", "err");
+            }
+            block = {
+              ...block,
+              baseUrl,
+              userId,
+              accessToken,
+              isEmby: $("mJfIsEmby").checked,
+              isPreferred: $("mJfPreferred").checked,
+            };
+          } else if (kind === "xtream") {
+            const serverUrl = normalizeUrl($("mXtUrl").value);
+            const username = $("mXtUser").value.trim();
+            const password = $("mXtPass").value;
+            if (!serverUrl || !username) {
+              showModalError("Bitte Xtream Server-URL und Benutzername eingeben.");
+              return toast("Bitte Xtream URL und Benutzername eingeben.", "err");
+            }
+            block = {
+              ...block,
+              serverUrl,
+              username,
+              password,
+              preferHls: $("mXtHls").checked,
+              timeZoneId: $("mXtTz").value.trim() || "Europe/Vienna",
+            };
+          } else if (kind === "m3u") {
+            const playlistUrl = normalizeUrl($("mM3uUrl").value);
+            if (!playlistUrl) {
+              showModalError("Bitte eine Playlist-URL eingeben.");
+              return toast("Bitte Playlist-URL eingeben.", "err");
+            }
+            block = {
+              ...block,
+              playlistUrl,
+              epgUrl: normalizeUrl($("mM3uEpg").value) || null,
+              userAgent: $("mM3uUa").value.trim() || null,
+              refreshHours: Number($("mM3uRefresh").value) || 24,
+            };
+          } else if (kind === "tmdb") {
+            const apiKey = $("mKeyTmdb").value.trim();
+            if (!apiKey) {
+              showModalError("Bitte den TMDB API-Schlüssel eingeben.");
+              return toast("Bitte TMDB API-Schlüssel eingeben.", "err");
+            }
+            block = { ...block, apiKey };
+          } else if (kind === "omdb") {
+            const apiKey = $("mKeyOmdb").value.trim();
+            if (!apiKey) {
+              showModalError("Bitte den OMDb API-Schlüssel eingeben.");
+              return toast("Bitte OMDb API-Schlüssel eingeben.", "err");
+            }
+            block = { ...block, apiKey };
+          }
+
+          const wasEdit = state.blocks.some((b) => b.id === id);
+          const idx = state.blocks.findIndex((b) => b.id === id);
+          if (idx >= 0) state.blocks[idx] = block;
+          else state.blocks.push(block);
+
+          saveLocalBlocks();
+          closeBlockModal();
+          renderLibrary();
+          renderAssignBuilder();
+          toast(`Baustein „${name}“ gespeichert.`, "ok");
+
+          // If an existing block was edited and already has active recipients, offer 1-click rollout!
+          if (wasEdit) {
+            const recipients = getBlockAssignees(block);
+            if (recipients.length > 0) {
+              openRolloutModal(block.id);
+            }
+          }
+        } catch (err) {
+          showModalError(`Fehler beim Speichern: ${err.message}`);
+          toast(`Fehler beim Speichern: ${err.message}`, "err");
+        }
+      }
+
+      $("btnSaveBlock").addEventListener("click", saveCurrentBlock);
+      $("blockForm").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") {
+          e.preventDefault();
+          saveCurrentBlock();
+        }
+      });
+
+      // ---------------- IMPORT / EXPORT LIBRARY ----------------
+      $("btnImportKastlBackup").addEventListener("click", () => $("fileImportKastl").click());
+      $("fileImportKastl").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const json = JSON.parse(await file.text());
+          let added = 0;
+          const existingIds = new Set(state.blocks.map((b) => b.id));
+
+          for (const src of json.sources || []) {
+            if (src.jellyfin?._0) {
+              const c = src.jellyfin._0;
+              const id = c.id || uuid();
+              if (!existingIds.has(id)) {
+                state.blocks.push({
+                  id,
+                  kind: "jellyfin",
+                  name: c.name || "Jellyfin Server",
+                  baseUrl: c.baseUrl || "",
+                  userId: c.userId || "",
+                  accessToken: c.accessToken || "",
+                  isEmby: !!c.isEmby,
+                  isPreferred: !!c.isPreferred,
+                });
+                existingIds.add(id);
+                added++;
+              }
+            } else if (src.xtream?._0) {
+              const c = src.xtream._0;
+              const id = c.id || uuid();
+              if (!existingIds.has(id)) {
+                state.blocks.push({
+                  id,
+                  kind: "xtream",
+                  name: c.name || "IPTV Xtream",
+                  serverUrl: c.serverUrl || "",
+                  username: c.username || "",
+                  password: c.password || "",
+                  preferHls: !!c.preferHls,
+                  timeZoneId: c.timeZoneId || "Europe/Vienna",
+                });
+                existingIds.add(id);
+                added++;
+              }
+            } else if (src.m3u?._0) {
+              const c = src.m3u._0;
+              const id = c.id || uuid();
+              if (!existingIds.has(id)) {
+                state.blocks.push({
+                  id,
+                  kind: "m3u",
+                  name: c.name || "M3U Playlist",
+                  playlistUrl: c.playlistUrl || "",
+                  epgUrl: c.epgUrl || null,
+                  userAgent: c.userAgent || null,
+                  refreshHours: c.refreshHours || 24,
+                });
+                existingIds.add(id);
+                added++;
+              }
+            }
+          }
+
+          if (json.apiKeys && typeof json.apiKeys === "object") {
+            const lowerKeys = {};
+            for (const [k, v] of Object.entries(json.apiKeys)) {
+              if (typeof v === "string" && v.trim()) lowerKeys[k.toLowerCase()] = v.trim();
+            }
+            if (lowerKeys.tmdb) {
+              state.blocks.push({
+                id: uuid(),
+                kind: "tmdb",
+                name: `TMDB (${file.name})`,
+                apiKey: lowerKeys.tmdb,
+              });
+              added++;
+            }
+            if (lowerKeys.omdb) {
+              state.blocks.push({
+                id: uuid(),
+                kind: "omdb",
+                name: `OMDb (${file.name})`,
+                apiKey: lowerKeys.omdb,
+              });
+              added++;
+            }
+          }
+
+          saveLocalBlocks();
+          renderLibrary();
+          renderAssignBuilder();
+          toast(`${added} Baustein(e) aus ${file.name} importiert.`, "ok");
+        } catch (err) {
+          toast(`Import fehlgeschlagen: ${err.message}`, "err");
+        }
+      });
+
+      // ---------------- XTREAM STATUS CHECK (player_api.php) ----------------
+      async function checkXtreamStatus(block) {
+        const apiUrl = `${block.serverUrl}/player_api.php?username=${encodeURIComponent(block.username)}&password=${encodeURIComponent(block.password || "")}`;
+        state.xtreamStatus[block.id] = { html: `<span class="muted">Prüfe Xtream-Server…</span>` };
+        renderLibrary();
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const res = await fetch(apiUrl, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const ui = data.user_info || {};
+          const statusRaw = String(ui.status || "Unbekannt");
+          const isActive = statusRaw.toLowerCase() === "active";
+          const activeCons = ui.active_cons ?? "—";
+          const maxCons = ui.max_connections ?? "—";
+          let expTxt = "Unbegrenzt";
+          let expWarn = false;
+          if (ui.exp_date && /^\d+$/.test(String(ui.exp_date))) {
+            const expMs = Number(ui.exp_date) * 1000;
+            const daysLeft = Math.ceil((expMs - Date.now()) / 86400000);
+            const dateStr = new Intl.DateTimeFormat("de-AT", { timeZone: "Europe/Vienna", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(expMs));
+            expTxt = `${dateStr} (${daysLeft >= 0 ? `noch ${daysLeft} T.` : "abgelaufen"})`;
+            expWarn = daysLeft <= 14;
+          }
+          const pillCls = !isActive ? "pill-red" : expWarn ? "pill-gold" : "pill-green";
+          state.xtreamStatus[block.id] = {
+            html: `
+              <div class="row-auto" style="gap:6px;">
+                <span class="pill ${pillCls} pill-xs">${isActive ? "✓ Aktiv" : esc(statusRaw)}</span>
+                <span class="muted">${esc(activeCons)} / ${esc(maxCons)} Streams</span>
+                <span class="muted">· bis ${esc(expTxt)}</span>
+              </div>
+            `,
+          };
+          renderLibrary();
+        } catch (err) {
+          clearTimeout(timer);
+          state.xtreamStatus[block.id] = {
+            html: `
+              <div class="row-auto" style="justify-content:space-between;gap:6px;">
+                <span class="muted">Direktabruf durch Browser/CORS blockiert (${esc(err.name === "AbortError" ? "Timeout" : err.message)})</span>
+                <a class="btn btn-xs" href="${esc(apiUrl)}" target="_blank" rel="noopener noreferrer">Im Tab öffnen ↗</a>
+              </div>
+            `,
+          };
+          renderLibrary();
+        }
+      }
+
+      // ---------------- 1-CLICK UPDATE ROLLOUT MODAL ----------------
+      function openRolloutModal(preselectBlockId = null) {
+        if (!state.blocks.length) return toast("Keine Bausteine vorhanden.", "err");
+        $("roBlockSelect").innerHTML = state.blocks
+          .map((b) => {
+            const count = getBlockAssignees(b).length;
+            return `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.kind)} · ${count} aktive Empfänger)</option>`;
+          })
+          .join("");
+        const chosen = preselectBlockId && state.blocks.some((b) => b.id === preselectBlockId) ? preselectBlockId : state.blocks[0].id;
+        $("roBlockSelect").value = chosen;
+        state.roBlockId = chosen;
+        selectAllRecipientsForRollout();
+        $("rolloutBackdrop").classList.add("open");
+      }
+
+      function selectAllRecipientsForRollout() {
+        const block = state.blocks.find((b) => b.id === state.roBlockId);
+        if (!block) return;
+        const recipients = getBlockAssignees(block);
+        state.roUserIds = new Set(recipients.map((r) => r.user_id));
+        $("roLabel").value = `${block.name} (Update)`.slice(0, 128);
+        renderRolloutUsers();
+      }
+
+      function closeRolloutModal() {
+        $("rolloutBackdrop").classList.remove("open");
+        state.roBlockId = null;
+        state.roUserIds.clear();
+      }
+
+      function renderRolloutUsers() {
+        const block = state.blocks.find((b) => b.id === state.roBlockId);
+        if (!block) return;
+        const recipients = getBlockAssignees(block);
+        $("roRecipientCount").textContent = `${state.roUserIds.size} von ${recipients.length} Empfängern gewählt`;
+        $("btnSubmitRo").disabled = state.roUserIds.size === 0;
+        $("btnSubmitRo").textContent =
+          state.roUserIds.size > 0 ? `🔄 Update an ${state.roUserIds.size} Empfänger senden` : "🔄 Update ausrollen";
+
+        if (!recipients.length) {
+          $("roUserList").innerHTML = `<div class="empty">Diesem Baustein sind aktuell noch keine aktiven Benutzer zugewiesen.</div>`;
+          return;
+        }
+        const userById = new Map(state.users.map((u) => [u.id, u]));
+        $("roUserList").innerHTML = recipients
+          .map((r) => {
+            const checked = state.roUserIds.has(r.user_id);
+            const u = userById.get(r.user_id) || { id: r.user_id, email: r.email };
+            const disp = getUserDisplay(u);
+            const badge =
+              r.status === "claimed"
+                ? `<span class="pill pill-green pill-xs">✓ übernommen</span>`
+                : `<span class="pill pill-gold pill-xs">⏳ offen</span>`;
+            return `
+              <label class="check-row" style="padding:8px 10px;border-radius:8px;border:1px solid ${checked ? "var(--accent)" : "var(--border)"};background:${checked ? "rgba(245,158,11,0.08)" : "var(--bg-input)"};justify-content:space-between;">
+                <span class="row-auto" style="gap:8px;min-width:0;">
+                  <input type="checkbox" class="ro-u-cb" data-uid="${esc(r.user_id)}" ${checked ? "checked" : ""} />
+                  <span style="font-weight:600;word-break:break-all;">${esc(disp.label)}</span>
+                </span>
+                ${badge}
+              </label>
+            `;
+          })
+          .join("");
+        $("roUserList").querySelectorAll(".ro-u-cb").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            if (cb.checked) state.roUserIds.add(cb.dataset.uid);
+            else state.roUserIds.delete(cb.dataset.uid);
+            renderRolloutUsers();
+          });
+        });
+      }
+
+      $("btnOpenRolloutPicker").addEventListener("click", () => openRolloutModal());
+      $("roBlockSelect").addEventListener("change", () => {
+        state.roBlockId = $("roBlockSelect").value;
+        selectAllRecipientsForRollout();
+      });
+      $("btnCloseRo").addEventListener("click", closeRolloutModal);
+      $("btnCancelRo").addEventListener("click", closeRolloutModal);
+      $("rolloutBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("rolloutBackdrop")) closeRolloutModal();
+      });
+      $("btnRoSelectAll").addEventListener("click", selectAllRecipientsForRollout);
+      $("btnRoSelectNone").addEventListener("click", () => {
+        state.roUserIds.clear();
+        renderRolloutUsers();
+      });
+      $("btnSubmitRo").addEventListener("click", async () => {
+        const block = state.blocks.find((b) => b.id === state.roBlockId);
+        const uids = Array.from(state.roUserIds);
+        if (!block || !uids.length) return;
+        const prevSelected = new Set(state.selectedBlockIds);
+        const prevOv = state.jfOverrides;
+        state.selectedBlockIds = new Set([block.id]);
+        state.jfOverrides = {};
+        const { bundle, sourceSummary } = assembleBundle(false);
+        state.selectedBlockIds = prevSelected;
+        state.jfOverrides = prevOv;
+
+        const label = $("roLabel").value.trim() || `${block.name} (Update)`;
+        const ttlHours = Number($("roTtl").value) || 0;
+        const reusable = ttlHours === 0;
+
+        $("btnSubmitRo").disabled = true;
+        let okCount = 0;
+        const failed = [];
+        try {
+          for (let i = 0; i < uids.length; i++) {
+            $("btnSubmitRo").textContent = `Sende ${i + 1} / ${uids.length}...`;
+            try {
+              await adminCall("create_handoff", {
+                target_user_id: uids[i],
+                label,
+                source_summary: sourceSummary,
+                bundle_json: bundle,
+                reusable,
+                ttl_hours: reusable ? null : ttlHours,
+              });
+              okCount++;
+            } catch (err) {
+              failed.push(err.message);
+            }
+          }
+          if (okCount > 0) {
+            toast(`Update „${label}“ an ${okCount} von ${uids.length} Empfängern ausgerollt.`, "ok");
+          }
+          if (failed.length > 0) {
+            toast(`Fehlgeschlagen bei ${failed.length}: ${failed[0]}`, "err");
+          }
+          closeRolloutModal();
+          await refreshServerData();
+        } finally {
+          $("btnSubmitRo").disabled = false;
+        }
+      });
+
+      // ---------------- ENCRYPTED LIBRARY BACKUP (AES-256-GCM WebCrypto) ----------------
+      function b64Encode(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function b64Decode(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      async function deriveBackupKey(password, salt, iterations) {
+        const keyMat = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+      async function encryptBackupPayload(obj, password) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const iterations = 300000;
+        const key = await deriveBackupKey(password, salt, iterations);
+        const plain = new TextEncoder().encode(JSON.stringify(obj));
+        const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
+        return {
+          format: "kastl-admin-backup-encrypted",
+          version: 2,
+          kdf: "pbkdf2-sha256",
+          iterations,
+          salt: b64Encode(salt),
+          iv: b64Encode(iv),
+          ciphertext: b64Encode(cipher),
+        };
+      }
+      async function decryptBackupPayload(encObj, password) {
+        const salt = b64Decode(encObj.salt);
+        const iv = b64Decode(encObj.iv);
+        const cipher = b64Decode(encObj.ciphertext);
+        const key = await deriveBackupKey(password, salt, encObj.iterations || 300000);
+        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      function buildFullBackupObject() {
+        return {
+          format: "kastl-admin-library",
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          blocks: state.blocks,
+          presets: state.presets,
+          userMeta: state.userMeta,
+        };
+      }
+
+      function downloadJsonFile(obj, filename) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function applyRestoredBackup(data) {
+        const incoming = Array.isArray(data) ? data : data.blocks;
+        if (!Array.isArray(incoming)) throw new Error("Ungültiges Bibliotheksformat");
+        const byId = new Map(state.blocks.map((b) => [b.id, b]));
+        for (const b of incoming) {
+          if (b && b.kind && b.name) {
+            if (b.kind === "apikeys") {
+              if (b.tmdb) { const nid = uuid(); byId.set(nid, { id: nid, kind: "tmdb", name: `TMDB (${b.name})`, apiKey: b.tmdb }); }
+              if (b.omdb) { const nid = uuid(); byId.set(nid, { id: nid, kind: "omdb", name: `OMDb (${b.name})`, apiKey: b.omdb }); }
+            } else {
+              byId.set(b.id || uuid(), { ...b, id: b.id || uuid() });
+            }
+          }
+        }
+        state.blocks = Array.from(byId.values());
+        saveLocalBlocks();
+
+        let presetsRestored = 0;
+        if (Array.isArray(data.presets)) {
+          const pMap = new Map(state.presets.map((p) => [p.id, p]));
+          for (const p of data.presets) {
+            if (p && p.name && Array.isArray(p.blockIds)) {
+              pMap.set(p.id || uuid(), { id: p.id || uuid(), name: p.name, blockIds: p.blockIds });
+              presetsRestored++;
+            }
+          }
+          state.presets = Array.from(pMap.values());
+          savePresets();
+        }
+
+        let metaRestored = 0;
+        if (data.userMeta && typeof data.userMeta === "object" && !Array.isArray(data.userMeta)) {
+          for (const [uid, meta] of Object.entries(data.userMeta)) {
+            if (meta && typeof meta === "object") {
+              state.userMeta[uid] = { nickname: String(meta.nickname || ""), note: String(meta.note || "") };
+              metaRestored++;
+            }
+          }
+          saveUserMeta();
+        }
+
+        renderLibrary();
+        renderUsers();
+        renderAssignBuilder();
+        toast(`${incoming.length} Baustein(e), ${presetsRestored} Vorlage(n), ${metaRestored} Notiz(en) wiederhergestellt.`, "ok");
+      }
+
+      function showBkError(msg) {
+        const el = $("bkError");
+        if (!msg) { el.textContent = ""; el.classList.add("hidden"); }
+        else { el.textContent = msg; el.classList.remove("hidden"); }
+      }
+      function closeBackupModal() {
+        $("backupModalBackdrop").classList.remove("open");
+        $("bkPassword").value = "";
+        $("bkPassword2").value = "";
+        showBkError("");
+        state.bkPendingEncrypted = null;
+      }
+
+      $("btnCloseBk").addEventListener("click", closeBackupModal);
+      $("btnCancelBk").addEventListener("click", closeBackupModal);
+      $("backupModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("backupModalBackdrop")) closeBackupModal();
+      });
+
+      $("btnExportLibrary").addEventListener("click", () => {
+        state.bkMode = "export";
+        $("bkTitle").textContent = "💾 Bibliothek sichern";
+        $("bkDesc").textContent =
+          "Sichert alle Quellen- & Metadaten-Bausteine, Paket-Vorlagen sowie lokale Spitznamen & Notizen. Empfohlen: mit Passwort (AES-256-GCM) verschlüsseln.";
+        $("bkPwLabel").textContent = "Backup-Passwort (AES-256-GCM)";
+        $("bkConfirmWrap").classList.remove("hidden");
+        $("btnBkPlainExport").classList.remove("hidden");
+        $("btnSubmitBk").textContent = "🔒 Verschlüsselt speichern";
+        showBkError("");
+        $("backupModalBackdrop").classList.add("open");
+        $("bkPassword").focus();
+      });
+
+      $("btnBkPlainExport").addEventListener("click", () => {
+        downloadJsonFile(buildFullBackupObject(), "kastl-admin-bausteine.json");
+        closeBackupModal();
+        toast("Unverschlüsseltes Backup (Klartext-JSON) exportiert.", "ok");
+      });
+
+      $("btnSubmitBk").addEventListener("click", async () => {
+        showBkError("");
+        const pw = $("bkPassword").value;
+        if (state.bkMode === "export") {
+          const pw2 = $("bkPassword2").value;
+          if (pw.length < 6) return showBkError("Bitte ein Passwort mit mindestens 6 Zeichen eingeben.");
+          if (pw !== pw2) return showBkError("Die beiden Passwörter stimmen nicht überein.");
+          if (!window.crypto || !window.crypto.subtle) {
+            return showBkError("WebCrypto ist in diesem Browser-Kontext nicht verfügbar — nutze bitte „Klartext-JSON“.");
+          }
+          $("btnSubmitBk").disabled = true;
+          $("btnSubmitBk").textContent = "Verschlüssele…";
+          try {
+            const enc = await encryptBackupPayload(buildFullBackupObject(), pw);
+            downloadJsonFile(enc, "kastl-admin-backup.enc.json");
+            closeBackupModal();
+            toast("Verschlüsseltes Backup (AES-256-GCM) gespeichert.", "ok");
+          } catch (err) {
+            showBkError(`Verschlüsselung fehlgeschlagen: ${err.message}`);
+          } finally {
+            $("btnSubmitBk").disabled = false;
+            $("btnSubmitBk").textContent = "🔒 Verschlüsselt speichern";
+          }
+        } else if (state.bkMode === "import" && state.bkPendingEncrypted) {
+          if (!pw) return showBkError("Bitte das Backup-Passwort eingeben.");
+          $("btnSubmitBk").disabled = true;
+          $("btnSubmitBk").textContent = "Entschlüssele…";
+          try {
+            const decrypted = await decryptBackupPayload(state.bkPendingEncrypted, pw);
+            closeBackupModal();
+            applyRestoredBackup(decrypted);
+          } catch {
+            showBkError("Entschlüsselung fehlgeschlagen — falsches Passwort oder beschädigte Datei.");
+          } finally {
+            $("btnSubmitBk").disabled = false;
+            $("btnSubmitBk").textContent = "🔓 Entschlüsseln & importieren";
+          }
+        }
+      });
+
+      $("btnImportLibrary").addEventListener("click", () => $("fileImportLib").click());
+      $("fileImportLib").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data && data.format === "kastl-admin-backup-encrypted") {
+            state.bkMode = "import";
+            state.bkPendingEncrypted = data;
+            $("bkTitle").textContent = "🔓 Verschlüsseltes Backup wiederherstellen";
+            $("bkDesc").textContent = `Gib das Passwort für „${file.name}“ ein, um Bausteine, Vorlagen und Spitznamen zu entschlüsseln.`;
+            $("bkPwLabel").textContent = "Backup-Passwort";
+            $("bkConfirmWrap").classList.add("hidden");
+            $("btnBkPlainExport").classList.add("hidden");
+            $("btnSubmitBk").textContent = "🔓 Entschlüsseln & importieren";
+            showBkError("");
+            $("backupModalBackdrop").classList.add("open");
+            $("bkPassword").focus();
+            return;
+          }
+          applyRestoredBackup(data);
+        } catch (err) {
+          toast(`Wiederherstellung fehlgeschlagen: ${err.message}`, "err");
+        }
+      });
+
+      // ---------------- BOOT ----------------
+      detectMobile();
+      try {
+        const lastEmail = localStorage.getItem(LS_LAST_EMAIL);
+        if (lastEmail && !$("loginEmail").value) $("loginEmail").value = lastEmail;
+      } catch {}
+      loadUserMeta();
+      loadPresets();
+      loadLocalBlocks();
+      saveLocalBlocks();
+      loadSession();
+      if (state.session?.access_token) {
+        enterDashboard();
+      }
+    })();
+  </script>
+</body>
+</html>
