@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kastl — TV verbinden / Connect TV</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090c13;
+      --card: #121723;
+      --card-inner: #0d121c;
+      --border: #232d42;
+      --border-strong: #334463;
+      --text: #f4f6fb;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(680px 360px at 50% -80px, rgba(245, 158, 11, 0.14), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 15px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 48px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 460px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      font-weight: 800;
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+    }
+    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .lang-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .code-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .code-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--accent-hover);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-gold { background: var(--accent-soft); color: var(--accent-hover); }
+    .pill-green { background: var(--green-soft); color: #4ade80; }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .pill-muted { background: rgba(148, 163, 184, 0.12); color: var(--muted); }
+
+    .btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #182033;
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .btn:hover:not(:disabled) { background: #202b44; border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-google {
+      background: #ffffff;
+      color: #111827;
+      border-color: #e5e7eb;
+    }
+    .btn-google:hover:not(:disabled) { background: #f3f4f6; }
+    .btn-apple {
+      background: #000000;
+      color: #ffffff;
+      border-color: #3f3f46;
+    }
+    .btn-apple:hover:not(:disabled) { background: #18181b; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--dim);
+      font-size: 12px;
+      margin: 14px 0;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: #1a2338; color: var(--text); }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--text);
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+    .input::placeholder { color: var(--dim); }
+
+    .alert {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+    .alert-err { background: var(--red-soft); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .alert-ok { background: var(--green-soft); border-color: rgba(34,197,94,0.4); color: #bbf7d0; }
+    .alert-info { background: var(--blue-soft); border-color: rgba(56,189,248,0.35); color: #bae6fd; }
+
+    .success-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      border: 2px solid rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      margin: 4px auto 14px;
+    }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">K</div>
+        <div>
+          <div class="brand-title">Kastl</div>
+          <div class="brand-sub" data-i18n="headerSub">Fernseher verbinden</div>
+        </div>
+      </div>
+      <button id="btnLang" class="lang-btn" type="button">EN</button>
+    </header>
+
+    <!-- TV CODE CARD (always visible until success) -->
+    <section id="codeCard" class="card">
+      <div id="codeDisplayWrap" class="hidden">
+        <div class="code-banner">
+          <div>
+            <div class="muted" style="font-size:11px;" data-i18n="tvCodeLabel">Code vom Fernseher</div>
+            <div id="codeDisplay" class="code-value mono">----</div>
+          </div>
+          <button id="btnEditCode" class="btn btn-sm" type="button" data-i18n="changeCode">Ändern</button>
+        </div>
+
+        <a id="btnOpenApp" class="btn btn-primary" href="#">
+          <span data-i18n="openInApp">In Kastl-App öffnen</span>
+        </a>
+        <p class="muted" style="margin-top:8px;font-size:12px;" data-i18n="openInAppHint">
+          Hast du Kastl schon auf diesem Gerät? Tippe oben, um deinen Fernseher direkt über die App zu verbinden (inkl. automatischer Sync-Schlüssel-Übergabe).
+        </p>
+      </div>
+
+      <div id="codeInputWrap" class="hidden">
+        <h2 data-i18n="enterCodeTitle">TV-Code eingeben</h2>
+        <p class="muted" style="margin-bottom:12px;" data-i18n="enterCodeDesc">
+          Gib den 8-stelligen Code ein, der auf deinem Apple TV oder Android TV angezeigt wird.
+        </p>
+        <div class="field">
+          <input id="manualCodeInput" class="input mono" type="text" maxlength="9" placeholder="ABCD-EFGH" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:700;text-align:center;" />
+        </div>
+        <button id="btnConfirmCode" class="btn btn-primary" type="button" data-i18n="continueBtn">Weiter</button>
+      </div>
+    </section>
+
+    <!-- AUTH CARD (when not signed in yet) -->
+    <section id="authCard" class="card">
+      <h2 data-i18n="webSignInTitle">Im Browser anmelden oder Konto erstellen</h2>
+      <p class="muted" style="margin-bottom:14px;" data-i18n="webSignInDesc">
+        Du brauchst keine Handy-App: Melde dich hier an oder erstelle in wenigen Sekunden ein kostenloses Kastl-Konto.
+      </p>
+
+      <div class="stack">
+        <button id="btnApple" class="btn btn-apple hidden" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+          <span data-i18n="continueApple">Mit Apple fortfahren</span>
+        </button>
+        <button id="btnGoogle" class="btn btn-google" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span data-i18n="continueGoogle">Mit Google fortfahren</span>
+        </button>
+      </div>
+
+      <div class="divider"><span data-i18n="orEmail">oder mit E-Mail</span></div>
+
+      <div class="tabs">
+        <button id="tabOtp" class="tab active" type="button" data-i18n="tabOtp">E-Mail-Code</button>
+        <button id="tabPw" class="tab" type="button" data-i18n="tabPw">Passwort</button>
+      </div>
+
+      <div class="field">
+        <label for="emailInput" data-i18n="emailLabel">E-Mail-Adresse</label>
+        <input id="emailInput" class="input" type="email" autocomplete="email" placeholder="name@beispiel.at" />
+      </div>
+
+      <!-- OTP PANEL -->
+      <div id="otpPanel">
+        <div id="otpVerifyWrap" class="field hidden">
+          <label for="otpInput" data-i18n="otpLabel">6-stelliger Code aus der E-Mail</label>
+          <input id="otpInput" class="input mono" type="text" inputmode="numeric" maxlength="10" placeholder="123456" />
+        </div>
+        <div class="stack">
+          <button id="btnSendOtp" class="btn btn-primary" type="button" data-i18n="sendOtpBtn">6-stelligen Code senden</button>
+          <button id="btnVerifyOtp" class="btn btn-primary hidden" type="button" data-i18n="verifyOtpBtn">Code bestätigen</button>
+        </div>
+        <p class="muted" style="margin-top:8px;font-size:12px;" data-i18n="otpHint">
+          Erstellt automatisch ein neues Kastl-Konto, falls du noch keines hast.
+        </p>
+      </div>
+
+      <!-- PASSWORD PANEL -->
+      <div id="pwPanel" class="hidden">
+        <div class="field">
+          <label for="pwInput" data-i18n="pwLabel">Passwort</label>
+          <input id="pwInput" class="input" type="password" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <div id="signupOtpWrap" class="field hidden">
+          <label for="signupOtpInput" data-i18n="signupOtpLabel">6-stelliger Bestätigungscode aus der E-Mail</label>
+          <input id="signupOtpInput" class="input mono" type="text" inputmode="numeric" maxlength="10" placeholder="123456" />
+        </div>
+        <div class="stack">
+          <button id="btnPwSignIn" class="btn btn-primary" type="button" data-i18n="signInBtn">Anmelden</button>
+          <button id="btnPwSignUp" class="btn" type="button" data-i18n="signUpBtn">Neues Konto erstellen</button>
+          <button id="btnVerifySignup" class="btn btn-primary hidden" type="button" data-i18n="verifySignupBtn">E-Mail bestätigen &amp; anmelden</button>
+        </div>
+      </div>
+
+      <div id="authMsg" class="alert hidden"></div>
+    </section>
+
+    <!-- APPROVE TV CARD (once signed in) -->
+    <section id="approveCard" class="card hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <div>
+          <div class="muted" style="font-size:11px;" data-i18n="signedInAs">Angemeldet als</div>
+          <div id="signedInEmail" style="font-weight:700;word-break:break-all;">—</div>
+        </div>
+        <button id="btnSignOut" class="btn btn-sm" type="button" data-i18n="switchAccount">Konto wechseln</button>
+      </div>
+
+      <div id="tvInfoBox" style="padding:13px 14px;border-radius:12px;background:var(--card-inner);border:1px solid var(--border);margin-bottom:14px;">
+        <div id="tvLookupStatus" class="muted" data-i18n="checkingTv">Prüfe TV-Code…</div>
+      </div>
+
+      <div class="stack">
+        <button id="btnApproveTv" class="btn btn-primary" type="button" disabled data-i18n="approveTvBtn">Diesen Fernseher jetzt verbinden</button>
+        <button id="btnRetryLookup" class="btn btn-sm hidden" type="button" data-i18n="retryLookup">Code erneut prüfen</button>
+      </div>
+
+      <div id="approveMsg" class="alert hidden"></div>
+    </section>
+
+    <!-- SUCCESS CARD -->
+    <section id="successCard" class="card hidden" style="text-align:center;">
+      <div class="success-icon">✓</div>
+      <h2 data-i18n="successTitle">Fernseher verbunden!</h2>
+      <p id="successDesc" class="muted" style="margin-bottom:14px;"></p>
+      <div class="alert alert-info" style="text-align:left;" data-i18n="vaultNote">
+        Hinweis: Falls du bereits einen verschlüsselten E2EE-Sync-Tresor verwendest, gib deine Sync-Passphrase einmal am Fernseher ein — oder nutze beim nächsten Mal „In Kastl-App öffnen“.
+      </div>
+    </section>
+
+    <footer>
+      <a href="./index.html">Kastl</a> ·
+      <a href="./privacy.html" data-i18n="privacyLink">Datenschutz</a> ·
+      <a href="./terms.html" data-i18n="termsLink">Nutzungsbedingungen</a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const SUPABASE_URL = "https://nnmjewkqbehmrffihzeg.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_ObzhBvBUzEkfQKQzmnqSBg_yf6ZPl5P";
+      const REDIRECT_URL = "https://majorbobaut.github.io/kastl-web/tv.html";
+      // Set to true once an Apple Web Services ID + OAuth Secret is configured in Supabase
+      const ENABLE_APPLE_WEB_OAUTH = false;
+      const STORAGE_CODE = "kastl_tv_pending_code_v1";
+      const STORAGE_SESSION = "kastl_tv_web_session_v1";
+
+      const I18N = {
+        de: {
+          headerSub: "Fernseher verbinden",
+          tvCodeLabel: "Code vom Fernseher",
+          changeCode: "Ändern",
+          openInApp: "In Kastl-App öffnen",
+          openInAppHint: "Hast du Kastl schon auf diesem Gerät? Tippe oben, um deinen Fernseher direkt über die App zu verbinden (inkl. automatischer Sync-Schlüssel-Übergabe).",
+          enterCodeTitle: "TV-Code eingeben",
+          enterCodeDesc: "Gib den 8-stelligen Code ein, der auf deinem Apple TV oder Android TV angezeigt wird.",
+          continueBtn: "Weiter",
+          webSignInTitle: "Im Browser anmelden oder Konto erstellen",
+          webSignInDesc: "Du brauchst keine Handy-App: Melde dich hier an oder erstelle in wenigen Sekunden ein kostenloses Kastl-Konto.",
+          continueApple: "Mit Apple fortfahren",
+          continueGoogle: "Mit Google fortfahren",
+          orEmail: "oder mit E-Mail",
+          tabOtp: "E-Mail-Code",
+          tabPw: "Passwort",
+          emailLabel: "E-Mail-Adresse",
+          otpLabel: "6-stelliger Code aus der E-Mail",
+          sendOtpBtn: "6-stelligen Code senden",
+          resendOtpBtn: "Neuen Code senden",
+          verifyOtpBtn: "Code bestätigen",
+          otpHint: "Erstellt automatisch ein neues Kastl-Konto, falls du noch keines hast.",
+          pwLabel: "Passwort",
+          signupOtpLabel: "6-stelliger Bestätigungscode aus der E-Mail",
+          signInBtn: "Anmelden",
+          signUpBtn: "Neues Konto erstellen",
+          verifySignupBtn: "E-Mail bestätigen & anmelden",
+          signedInAs: "Angemeldet als",
+          switchAccount: "Konto wechseln",
+          checkingTv: "Prüfe TV-Code…",
+          approveTvBtn: "Diesen Fernseher jetzt verbinden",
+          retryLookup: "Code erneut prüfen",
+          successTitle: "Fernseher verbunden!",
+          vaultNote: "Hinweis: Falls du bereits einen verschlüsselten E2EE-Sync-Tresor verwendest, gib deine Sync-Passphrase einmal am Fernseher ein — oder nutze beim nächsten Mal „In Kastl-App öffnen“.",
+          privacyLink: "Datenschutz",
+          termsLink: "Nutzungsbedingungen",
+          errInvalidCode: "Bitte gib einen gültigen 8-stelligen TV-Code ein (z. B. ABCD-EFGH).",
+          errEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
+          errOtpSent: "Wir haben einen 6-stelligen Code an {email} gesendet.",
+          errPwShort: "Das Passwort muss mindestens 8 Zeichen lang sein.",
+          errCodeNotFound: "Dieser TV-Code wurde nicht gefunden oder ist abgelaufen. Bitte starte am Fernseher einen neuen Code.",
+          errCodeUsed: "Dieser TV-Code wurde bereits verwendet.",
+          tvReady: "Bereit zum Verbinden",
+          tvApproving: "Verbinde Fernseher…",
+          successDesc: "{device} meldet sich in wenigen Sekunden automatisch mit {email} an. Du kannst diese Seite jetzt schließen.",
+        },
+        en: {
+          headerSub: "Connect your TV",
+          tvCodeLabel: "Code shown on your TV",
+          changeCode: "Change",
+          openInApp: "Open in Kastl app",
+          openInAppHint: "Already have Kastl on this device? Tap above to approve your TV directly in the app (including automatic encrypted sync key handover).",
+          enterCodeTitle: "Enter TV code",
+          enterCodeDesc: "Enter the 8-character code shown on your Apple TV or Android TV.",
+          continueBtn: "Continue",
+          webSignInTitle: "Sign in or create an account in the browser",
+          webSignInDesc: "No phone app required: sign in here or create a free Kastl account in seconds.",
+          continueApple: "Continue with Apple",
+          continueGoogle: "Continue with Google",
+          orEmail: "or with email",
+          tabOtp: "Email code",
+          tabPw: "Password",
+          emailLabel: "Email address",
+          otpLabel: "6-digit code from your email",
+          sendOtpBtn: "Send 6-digit code",
+          resendOtpBtn: "Send new code",
+          verifyOtpBtn: "Confirm code",
+          otpHint: "Automatically creates a new Kastl account if you don't have one yet.",
+          pwLabel: "Password",
+          signupOtpLabel: "6-digit confirmation code from your email",
+          signInBtn: "Sign in",
+          signUpBtn: "Create new account",
+          verifySignupBtn: "Confirm email & sign in",
+          signedInAs: "Signed in as",
+          switchAccount: "Switch account",
+          checkingTv: "Checking TV code…",
+          approveTvBtn: "Connect this TV now",
+          retryLookup: "Check code again",
+          successTitle: "TV connected!",
+          vaultNote: "Note: If you already use an encrypted E2EE sync vault, enter your sync passphrase once on the TV — or use “Open in Kastl app” next time.",
+          privacyLink: "Privacy",
+          termsLink: "Terms",
+          errInvalidCode: "Please enter a valid 8-character TV code (e.g. ABCD-EFGH).",
+          errEmail: "Please enter a valid email address.",
+          errOtpSent: "We sent a 6-digit code to {email}.",
+          errPwShort: "Password must be at least 8 characters.",
+          errCodeNotFound: "This TV code was not found or has expired. Please request a new code on your TV.",
+          errCodeUsed: "This TV code has already been used.",
+          tvReady: "Ready to connect",
+          tvApproving: "Connecting TV…",
+          successDesc: "{device} will automatically sign in as {email} in a few seconds. You can close this page now.",
+        },
+      };
+
+      let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
+      let tvCode = "";
+      let session = null;
+      let tvInfo = null;
+
+      const $ = (id) => document.getElementById(id);
+      const t = (key, vars = {}) => {
+        let s = (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+        for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+        return s;
+      };
+
+      function applyI18n() {
+        document.documentElement.lang = lang;
+        $("btnLang").textContent = lang === "de" ? "EN" : "DE";
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (k) el.textContent = t(k);
+        });
+      }
+
+      $("btnLang").addEventListener("click", () => {
+        lang = lang === "de" ? "en" : "de";
+        applyI18n();
+        if (tvInfo) renderTvInfo();
+      });
+
+      function normalizeCode(raw) {
+        const clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (clean.length !== 8) return "";
+        return `${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
+      }
+
+      function saveCode(code) {
+        tvCode = code;
+        try {
+          if (code) {
+            sessionStorage.setItem(STORAGE_CODE, code);
+            localStorage.setItem(STORAGE_CODE, code);
+          } else {
+            sessionStorage.removeItem(STORAGE_CODE);
+            localStorage.removeItem(STORAGE_CODE);
+          }
+        } catch {}
+      }
+
+      function loadSavedCode() {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = normalizeCode(params.get("code"));
+        if (fromUrl) {
+          saveCode(fromUrl);
+          return fromUrl;
+        }
+        try {
+          const saved = normalizeCode(sessionStorage.getItem(STORAGE_CODE) || localStorage.getItem(STORAGE_CODE));
+          if (saved) return saved;
+        } catch {}
+        return "";
+      }
+
+      function saveSession(s) {
+        session = s;
+        try {
+          if (s) sessionStorage.setItem(STORAGE_SESSION, JSON.stringify(s));
+          else sessionStorage.removeItem(STORAGE_SESSION);
+        } catch {}
+      }
+
+      function loadSession() {
+        // 1. Check OAuth hash callback (#access_token=...)
+        const hash = window.location.hash.replace(/^#/, "");
+        if (hash) {
+          const hp = new URLSearchParams(hash);
+          const at = hp.get("access_token");
+          const rt = hp.get("refresh_token");
+          const errDesc = hp.get("error_description") || hp.get("error");
+          if (at) {
+            // Strip sensitive tokens from URL bar immediately
+            const cleanUrl = tvCode ? `${window.location.pathname}?code=${encodeURIComponent(tvCode)}` : window.location.pathname;
+            window.history.replaceState(null, "", cleanUrl);
+            saveSession({ access_token: at, refresh_token: rt || null, user: null });
+            return;
+          }
+          if (errDesc) {
+            showAlert("authMsg", errDesc, "err");
+          }
+        }
+        // 2. Restore from sessionStorage
+        try {
+          const raw = sessionStorage.getItem(STORAGE_SESSION);
+          if (raw) session = JSON.parse(raw);
+        } catch {
+          session = null;
+        }
+      }
+
+      function showAlert(id, msg, kind = "info") {
+        const el = $(id);
+        if (!msg) {
+          el.classList.add("hidden");
+          el.textContent = "";
+          return;
+        }
+        el.className = `alert alert-${kind}`;
+        el.textContent = msg;
+      }
+
+      function renderCodeCard() {
+        if (tvCode) {
+          $("codeDisplay").textContent = tvCode;
+          $("btnOpenApp").href = `kastl://tv-login?code=${encodeURIComponent(tvCode)}`;
+          $("codeDisplayWrap").classList.remove("hidden");
+          $("codeInputWrap").classList.add("hidden");
+        } else {
+          $("codeDisplayWrap").classList.add("hidden");
+          $("codeInputWrap").classList.remove("hidden");
+        }
+      }
+
+      $("btnEditCode").addEventListener("click", () => {
+        $("manualCodeInput").value = tvCode;
+        $("codeDisplayWrap").classList.add("hidden");
+        $("codeInputWrap").classList.remove("hidden");
+        $("manualCodeInput").focus();
+      });
+
+      $("btnConfirmCode").addEventListener("click", () => {
+        const c = normalizeCode($("manualCodeInput").value);
+        if (!c) {
+          showAlert("authMsg", t("errInvalidCode"), "err");
+          showAlert("approveMsg", t("errInvalidCode"), "err");
+          return;
+        }
+        showAlert("authMsg", "");
+        showAlert("approveMsg", "");
+        saveCode(c);
+        renderCodeCard();
+        if (session?.access_token) lookupTvCode();
+      });
+
+      // ---------------- AUTH HANDLERS ----------------
+      if (ENABLE_APPLE_WEB_OAUTH) {
+        $("btnApple").classList.remove("hidden");
+      }
+
+      function startOAuth(provider) {
+        if (tvCode) saveCode(tvCode);
+        const url = `${SUPABASE_URL}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(REDIRECT_URL)}`;
+        window.location.href = url;
+      }
+
+      $("btnGoogle").addEventListener("click", () => startOAuth("google"));
+      $("btnApple").addEventListener("click", () => startOAuth("apple"));
+
+      $("tabOtp").addEventListener("click", () => {
+        $("tabOtp").classList.add("active");
+        $("tabPw").classList.remove("active");
+        $("otpPanel").classList.remove("hidden");
+        $("pwPanel").classList.add("hidden");
+        showAlert("authMsg", "");
+      });
+      $("tabPw").addEventListener("click", () => {
+        $("tabPw").classList.add("active");
+        $("tabOtp").classList.remove("active");
+        $("pwPanel").classList.remove("hidden");
+        $("otpPanel").classList.add("hidden");
+        showAlert("authMsg", "");
+      });
+
+      $("btnSendOtp").addEventListener("click", async () => {
+        const email = $("emailInput").value.trim();
+        if (!email || !email.includes("@")) return showAlert("authMsg", t("errEmail"), "err");
+        $("btnSendOtp").disabled = true;
+        showAlert("authMsg", "");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, create_user: true }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          $("otpVerifyWrap").classList.remove("hidden");
+          $("btnVerifyOtp").classList.remove("hidden");
+          $("btnSendOtp").textContent = t("resendOtpBtn");
+          showAlert("authMsg", t("errOtpSent", { email }), "ok");
+          $("otpInput").focus();
+        } catch (err) {
+          showAlert("authMsg", err.message, "err");
+        } finally {
+          $("btnSendOtp").disabled = false;
+        }
+      });
+
+      $("btnVerifyOtp").addEventListener("click", async () => {
+        const email = $("emailInput").value.trim();
+        const token = $("otpInput").value.replace(/\s+/g, "");
+        if (!email || !token) return showAlert("authMsg", t("errEmail"), "err");
+        $("btnVerifyOtp").disabled = true;
+        showAlert("authMsg", "");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, token, type: "email" }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          }
+          saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+          await enterSignedInState();
+        } catch (err) {
+          showAlert("authMsg", err.message, "err");
+        } finally {
+          $("btnVerifyOtp").disabled = false;
+        }
+      });
+
+      $("btnPwSignIn").addEventListener("click", async () => {
+        const email = $("emailInput").value.trim();
+        const password = $("pwInput").value;
+        if (!email || !email.includes("@")) return showAlert("authMsg", t("errEmail"), "err");
+        if (!password) return showAlert("authMsg", t("errPwShort"), "err");
+        $("btnPwSignIn").disabled = true;
+        showAlert("authMsg", "");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          }
+          saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+          await enterSignedInState();
+        } catch (err) {
+          showAlert("authMsg", err.message, "err");
+        } finally {
+          $("btnPwSignIn").disabled = false;
+        }
+      });
+
+      $("btnPwSignUp").addEventListener("click", async () => {
+        const email = $("emailInput").value.trim();
+        const password = $("pwInput").value;
+        if (!email || !email.includes("@")) return showAlert("authMsg", t("errEmail"), "err");
+        if (password.length < 8) return showAlert("authMsg", t("errPwShort"), "err");
+        $("btnPwSignUp").disabled = true;
+        showAlert("authMsg", "");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          if (data.access_token) {
+            saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+            await enterSignedInState();
+          } else {
+            $("signupOtpWrap").classList.remove("hidden");
+            $("btnVerifySignup").classList.remove("hidden");
+            showAlert("authMsg", t("errOtpSent", { email }), "ok");
+            $("signupOtpInput").focus();
+          }
+        } catch (err) {
+          showAlert("authMsg", err.message, "err");
+        } finally {
+          $("btnPwSignUp").disabled = false;
+        }
+      });
+
+      $("btnVerifySignup").addEventListener("click", async () => {
+        const email = $("emailInput").value.trim();
+        const token = $("signupOtpInput").value.replace(/\s+/g, "");
+        if (!email || !token) return;
+        $("btnVerifySignup").disabled = true;
+        showAlert("authMsg", "");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, token, type: "signup" }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          }
+          saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+          await enterSignedInState();
+        } catch (err) {
+          showAlert("authMsg", err.message, "err");
+        } finally {
+          $("btnVerifySignup").disabled = false;
+        }
+      });
+
+      $("btnSignOut").addEventListener("click", () => {
+        saveSession(null);
+        tvInfo = null;
+        $("approveCard").classList.add("hidden");
+        $("authCard").classList.remove("hidden");
+        showAlert("approveMsg", "");
+      });
+
+      // ---------------- SIGNED-IN & TV APPROVAL ----------------
+      async function fetchCurrentUser() {
+        if (!session?.access_token) return null;
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` },
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      }
+
+      async function enterSignedInState() {
+        const user = session?.user?.email ? session.user : await fetchCurrentUser();
+        if (!user || !user.id) {
+          saveSession(null);
+          return;
+        }
+        session.user = user;
+        saveSession(session);
+        $("signedInEmail").textContent = user.email || user.id;
+        $("authCard").classList.add("hidden");
+        $("approveCard").classList.remove("hidden");
+        if (tvCode) {
+          await lookupTvCode();
+        } else {
+          $("tvLookupStatus").textContent = t("enterCodeDesc");
+          $("btnApproveTv").disabled = true;
+        }
+      }
+
+      function renderTvInfo() {
+        if (!tvInfo) return;
+        const plat = tvInfo.platform === "android_tv" ? "Android TV" : tvInfo.platform === "tvos" ? "Apple TV" : "TV";
+        $("tvInfoBox").innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span style="font-weight:700;font-size:16px;">${escapeHtml(tvInfo.device_name || plat)}</span>
+            <span class="pill pill-green">${escapeHtml(t("tvReady"))}</span>
+          </div>
+          <div class="muted">${escapeHtml(plat)} · Code <span class="mono">${escapeHtml(tvCode)}</span></div>
+        `;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      async function lookupTvCode() {
+        if (!tvCode || !session?.access_token) return;
+        tvInfo = null;
+        $("btnApproveTv").disabled = true;
+        $("btnRetryLookup").classList.add("hidden");
+        showAlert("approveMsg", "");
+        $("tvInfoBox").innerHTML = `<div class="muted">${escapeHtml(t("checkingTv"))}</div>`;
+
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/tv-auth`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${session.access_token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ action: "lookup", user_code: tvCode }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            saveSession(null);
+            $("approveCard").classList.add("hidden");
+            $("authCard").classList.remove("hidden");
+            return;
+          }
+          if (res.status === 409) {
+            $("tvInfoBox").innerHTML = `<div class="muted">${escapeHtml(t("errCodeUsed"))}</div>`;
+            $("btnRetryLookup").classList.remove("hidden");
+            return;
+          }
+          if (!res.ok) {
+            $("tvInfoBox").innerHTML = `<div class="muted">${escapeHtml(t("errCodeNotFound"))}</div>`;
+            $("btnRetryLookup").classList.remove("hidden");
+            return;
+          }
+          tvInfo = data;
+          renderTvInfo();
+          $("btnApproveTv").disabled = false;
+        } catch (err) {
+          showAlert("approveMsg", err.message, "err");
+          $("btnRetryLookup").classList.remove("hidden");
+        }
+      }
+
+      $("btnRetryLookup").addEventListener("click", lookupTvCode);
+
+      $("btnApproveTv").addEventListener("click", async () => {
+        if (!tvCode || !session?.access_token) return;
+        $("btnApproveTv").disabled = true;
+        $("btnApproveTv").textContent = t("tvApproving");
+        showAlert("approveMsg", "");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/tv-auth`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${session.access_token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ action: "approve", user_code: tvCode }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.approved) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          const devName = data.device_name || tvInfo?.device_name || "TV";
+          const email = session.user?.email || "";
+          saveCode("");
+          $("codeCard").classList.add("hidden");
+          $("approveCard").classList.add("hidden");
+          $("authCard").classList.add("hidden");
+          $("successDesc").textContent = t("successDesc", { device: devName, email });
+          $("successCard").classList.remove("hidden");
+        } catch (err) {
+          showAlert("approveMsg", err.message, "err");
+          $("btnApproveTv").disabled = false;
+          $("btnApproveTv").textContent = t("approveTvBtn");
+        }
+      });
+
+      // ---------------- BOOT ----------------
+      applyI18n();
+      tvCode = loadSavedCode();
+      loadSession();
+      renderCodeCard();
+      if (session?.access_token) {
+        enterSignedInState();
+      }
+    })();
+  </script>
+</body>
+</html>
