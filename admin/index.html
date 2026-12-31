@@ -793,7 +793,7 @@
       </div>
     </div>
     <div class="topbar-right" id="topbarRight">
-      <span class="pill pill-muted">v1.9 · Supabase: nnmjewkqbehmrffihzeg</span>
+      <span class="pill pill-muted">v2.0 · Supabase: nnmjewkqbehmrffihzeg</span>
     </div>
   </header>
 
@@ -842,13 +842,13 @@
   <!-- APP VIEW -->
   <main id="appView" class="container hidden">
     <div class="notice">
-      <div class="desktop-only">
-        <strong>Zero-Knowledge &amp; lokal geschützt:</strong> Deine Baustein-Bibliothek (Server-Tokens &amp; IPTV-Zugangsdaten) bleibt lokal in diesem Browser (<code>localStorage</code>). Zugewiesene Pakete sind für den jeweiligen Account dauerhaft über <em>Nach Paketen suchen</em> abrufbar, bis du sie hier widerrufst oder entziehst.
-      </div>
-      <div class="mobile-only" style="flex:1;">
-        <span>🔒 Bausteine lokal · Pakete dauerhaft abrufbar</span>
+      <div class="row-auto" style="flex:1;gap:8px;">
+        <span class="pill pill-muted" id="vaultStatusBadge">☁️ Tresor wird geprüft…</span>
+        <span class="desktop-only muted" id="vaultStatusText" style="color:#bbf7d0;">Bausteine, Vorlagen &amp; Spitznamen werden Ende-zu-Ende-verschlüsselt (AES-256-GCM) synchronisiert.</span>
       </div>
       <div class="row-auto">
+        <button class="btn btn-primary btn-sm hidden" id="btnVaultAction" type="button">🔐 Cloud-Tresor einrichten</button>
+        <button class="btn btn-sm hidden" id="btnVaultLock" type="button">🔒 Sperren</button>
         <button class="btn btn-sm" id="btnRefreshAll" type="button">↻ Neu laden</button>
       </div>
     </div>
@@ -1007,8 +1007,8 @@
       <div class="card" style="margin-bottom:18px;">
         <div class="section-head" style="margin-bottom:10px;">
           <div>
-            <h2>Deine Baustein-Bibliothek (lokal gespeichert)</h2>
-            <p class="muted" style="margin:3px 0 0;">Verwalte hier deine wiederverwendbaren Quellen- und Metadaten-Bausteine. Die Zuweisung an Benutzer erfolgt im Tab <strong>User &amp; Bausteine zuweisen</strong>.</p>
+            <h2>Deine Baustein-Bibliothek (E2EE Cloud-Sync)</h2>
+            <p class="muted" style="margin:3px 0 0;">Deine Quellen- &amp; Metadaten-Bausteine, Paket-Vorlagen und Spitznamen werden clientseitig verschlüsselt (AES-256-GCM) zwischen allen deinen Geräten synchronisiert.</p>
           </div>
           <div class="row-auto">
             <button class="btn btn-blue btn-sm" id="btnImportKastlBackup" type="button">📥 Aus kastl-backup.json importieren</button>
@@ -1301,6 +1301,39 @@
     </div>
   </div>
 
+  <!-- E2EE ADMIN VAULT SETUP / UNLOCK MODAL -->
+  <div id="vaultModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:460px;">
+      <div class="section-head">
+        <h2 id="vmTitle" style="margin:0;">🔐 Admin-Tresor</h2>
+        <button class="btn btn-sm" id="btnCloseVm" type="button">✕</button>
+      </div>
+      <p id="vmDesc" class="muted" style="margin:0 0 14px;"></p>
+      <div class="field">
+        <label for="vmPassword">Tresor-Passwort (mind. 8 Zeichen)</label>
+        <input id="vmPassword" class="input" type="password" autocomplete="new-password" placeholder="Dein persönliches Admin-Tresor-Passwort" />
+      </div>
+      <div id="vmConfirmWrap" class="field">
+        <label for="vmPassword2">Tresor-Passwort wiederholen</label>
+        <input id="vmPassword2" class="input" type="password" autocomplete="new-password" placeholder="Passwort bestätigen" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="check-row">
+          <input id="vmRemember" type="checkbox" checked />
+          <span>Auf diesem Gerät entsperrt lassen (kein erneutes Tippen)</span>
+        </label>
+      </div>
+      <div id="vmError" class="hidden" style="margin-bottom:10px;padding:9px 12px;border-radius:8px;background:var(--red-soft);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:12px;"></div>
+      <div class="row-auto" style="justify-content:space-between;margin-top:10px;">
+        <button class="btn btn-danger btn-xs hidden" id="btnVmReset" type="button">Tresor zurücksetzen</button>
+        <div class="row-auto" style="margin-left:auto;">
+          <button class="btn" id="btnCancelVm" type="button">Später</button>
+          <button class="btn btn-primary" id="btnSubmitVm" type="button">🔓 Entsperren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- IN-PAGE CONFIRM MODAL (replaces window.confirm for sandboxed webviews) -->
   <div id="confirmBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal" style="max-width:440px;">
@@ -1351,6 +1384,7 @@
       const LS_BLOCKS = "kastl_admin_blocks_v1";
       const LS_USER_META = "kastl_admin_user_meta_v1";
       const LS_PRESETS = "kastl_admin_presets_v1";
+      const LS_VAULT_KEY = "kastl_admin_vault_key_v1";
 
       const state = {
         session: null,
@@ -1362,6 +1396,17 @@
         userMeta: {}, // { [userId]: { nickname, note } }
         presets: [],  // [{ id, name, blockIds }]
         xtreamStatus: {}, // { [blockId]: { state, html } }
+        // E2EE Admin Vault sync state
+        serverVault: null,   // { version, kdf, iterations, salt, iv, ciphertext, updated_at }
+        vaultKey: null,      // CryptoKey (AES-GCM 256)
+        vaultSalt: null,     // Base64 salt bound to vaultKey
+        vaultIterations: 300000,
+        vaultVersion: 0,
+        vaultUnlocked: false,
+        vaultSyncing: false,
+        vaultPushTimer: null,
+        vaultModalMode: "setup", // "setup" | "unlock"
+        lastRefreshAt: 0,
         selectedUserIds: new Set(),
         userFilter: "all",
         selectedBlockIds: new Set(),
@@ -1551,8 +1596,9 @@
           state.userMeta = {};
         }
       }
-      function saveUserMeta() {
+      function saveUserMeta(skipCloudSync = false) {
         try { localStorage.setItem(LS_USER_META, JSON.stringify(state.userMeta)); } catch {}
+        if (!skipCloudSync) scheduleVaultPush();
       }
       function getUserDisplay(u) {
         const meta = state.userMeta[u.id] || {};
@@ -1577,11 +1623,12 @@
           state.presets = [];
         }
       }
-      function savePresets() {
+      function savePresets(skipCloudSync = false) {
         try { localStorage.setItem(LS_PRESETS, JSON.stringify(state.presets)); } catch {}
+        if (!skipCloudSync) scheduleVaultPush();
       }
 
-      function saveLocalBlocks() {
+      function saveLocalBlocks(skipCloudSync = false) {
         try {
           localStorage.setItem(LS_BLOCKS, JSON.stringify(state.blocks));
         } catch (err) {
@@ -1590,6 +1637,7 @@
         $("blockCountBadge").textContent = String(state.blocks.length);
         const mb = $("mobBlockCount");
         if (mb) mb.textContent = String(state.blocks.length);
+        if (!skipCloudSync) scheduleVaultPush();
       }
 
       function loadSession() {
@@ -1633,7 +1681,7 @@
         return state.session.access_token;
       }
 
-      async function adminCall(action, payload = {}) {
+      async function adminCallRaw(action, payload = {}) {
         const token = await ensureFreshToken();
         if (!token) throw new Error("Nicht angemeldet. Bitte neu einloggen.");
         const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-portal`, {
@@ -1646,8 +1694,13 @@
           body: JSON.stringify({ action, ...payload }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      async function adminCall(action, payload = {}) {
+        const { ok, status, data } = await adminCallRaw(action, payload);
+        if (!ok) {
+          throw new Error(data.error || `HTTP ${status}`);
         }
         return data;
       }
@@ -1753,10 +1806,16 @@
       function logout() {
         saveSession(null);
         state.adminUser = null;
+        state.serverVault = null;
+        state.vaultKey = null;
+        state.vaultSalt = null;
+        state.vaultVersion = 0;
+        state.vaultUnlocked = false;
+        try { localStorage.removeItem(LS_VAULT_KEY); } catch {}
         document.body.classList.remove("authed");
         $("appView").classList.add("hidden");
         $("loginView").classList.remove("hidden");
-        $("topbarRight").innerHTML = `<span class="pill pill-muted">v1.9 · Supabase: nnmjewkqbehmrffihzeg</span>`;
+        $("topbarRight").innerHTML = `<span class="pill pill-muted">v2.0 · Supabase: nnmjewkqbehmrffihzeg</span>`;
         toast("Abgemeldet.");
       }
 
@@ -1768,12 +1827,12 @@
           $("loginView").classList.add("hidden");
           $("appView").classList.remove("hidden");
           $("topbarRight").innerHTML = `
-            <span class="pill pill-muted">v1.9</span>
+            <span class="pill pill-muted">v2.0</span>
             <span class="pill pill-gold">${esc(me.admin.email)}</span>
             <button class="btn btn-sm" id="btnLogout" type="button">Abmelden</button>
           `;
           $("btnLogout").addEventListener("click", logout);
-          await refreshServerData();
+          await refreshServerData({ allowPromptVault: true });
           renderLibrary();
           toast(`Willkommen, ${me.admin.email}`, "ok");
         } catch (err) {
@@ -1782,12 +1841,17 @@
         }
       }
 
-      async function refreshServerData() {
+      async function refreshServerData(opts = {}) {
         try {
+          state.lastRefreshAt = Date.now();
           const data = await adminCall("list_users");
           state.users = data.users || [];
           state.handoffs = data.handoffs || [];
           state.revocations = data.revocations || [];
+          state.serverVault = data.admin_vault || null;
+
+          await syncVaultFromServer(!!opts.allowPromptVault);
+
           $("userCountBadge").textContent = String(state.users.length);
           const pendingCount = state.handoffs.filter((h) => h.status === "pending").length;
           $("pendingCountBadge").textContent = String(pendingCount);
@@ -1800,10 +1864,18 @@
           renderAssignBuilder();
           renderLibrary();
           renderAllHandoffs();
+          updateVaultStatusUi();
         } catch (err) {
           toast(`Daten konnten nicht geladen werden: ${err.message}`, "err");
         }
       }
+
+      // Auto-pull latest encrypted vault & users when switching back to iPhone PWA / browser tab
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.adminUser && Date.now() - state.lastRefreshAt > 15000) {
+          refreshServerData({ allowPromptVault: false });
+        }
+      });
 
       // ---------------- NAVIGATION ----------------
       document.querySelectorAll(".nav-tab, .mob-nav-btn").forEach((btn) => {
@@ -3623,16 +3695,387 @@
         for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
         return out;
       }
-      async function deriveBackupKey(password, salt, iterations) {
+      async function deriveBackupKey(password, salt, iterations, extractable = false) {
         const keyMat = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
         return crypto.subtle.deriveKey(
           { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
           keyMat,
           { name: "AES-GCM", length: 256 },
-          false,
+          extractable,
           ["encrypt", "decrypt"]
         );
       }
+
+      // ---------------- E2EE ADMIN VAULT CLOUD SYNC ----------------
+      function updateVaultStatusUi() {
+        const badge = $("vaultStatusBadge");
+        const txt = $("vaultStatusText");
+        const actBtn = $("btnVaultAction");
+        const lockBtn = $("btnVaultLock");
+        if (!badge) return;
+
+        if (!window.crypto || !window.crypto.subtle) {
+          badge.className = "pill pill-muted";
+          badge.textContent = "⚠️ Lokal (kein WebCrypto)";
+          actBtn.classList.add("hidden");
+          lockBtn.classList.add("hidden");
+          return;
+        }
+
+        if (state.vaultSyncing) {
+          badge.className = "pill pill-blue";
+          badge.textContent = "☁️ Synchronisiere…";
+          actBtn.classList.add("hidden");
+          return;
+        }
+
+        if (state.vaultUnlocked) {
+          badge.className = "pill pill-green";
+          badge.textContent = `☁️ Tresor synchron (v${state.vaultVersion || 1})`;
+          if (txt) txt.textContent = "Alle Bausteine, Vorlagen & Spitznamen sind AES-256-GCM verschlüsselt auf allen Geräten synchron.";
+          actBtn.classList.add("hidden");
+          lockBtn.classList.remove("hidden");
+        } else if (state.serverVault) {
+          badge.className = "pill pill-gold";
+          badge.textContent = "🔒 Cloud-Tresor gesperrt";
+          if (txt) txt.textContent = "Entsperre deinen Admin-Tresor, um Bausteine, Vorlagen & Spitznamen zu laden.";
+          actBtn.textContent = "🔓 Tresor entsperren";
+          actBtn.classList.remove("hidden");
+          lockBtn.classList.add("hidden");
+        } else {
+          badge.className = "pill pill-gold";
+          badge.textContent = "⚠️ Cloud-Tresor noch nicht aktiv";
+          if (txt) txt.textContent = "Einmalig einrichten, damit Mac & iPhone automatisch dieselben Bausteine, Vorlagen & Spitznamen teilen.";
+          actBtn.textContent = "🔐 Cloud-Tresor einrichten";
+          actBtn.classList.remove("hidden");
+          lockBtn.classList.add("hidden");
+        }
+      }
+
+      async function cacheVaultKeyLocally(key, saltB64, iterations) {
+        try {
+          const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+          localStorage.setItem(LS_VAULT_KEY, JSON.stringify({ salt: saltB64, iterations, rawKeyB64: b64Encode(raw) }));
+        } catch {}
+      }
+
+      async function tryLoadCachedVaultKey(expectedSalt) {
+        try {
+          const raw = localStorage.getItem(LS_VAULT_KEY);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (!obj || obj.salt !== expectedSalt || !obj.rawKeyB64) return null;
+          const keyBytes = b64Decode(obj.rawKeyB64);
+          return await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+        } catch {
+          return null;
+        }
+      }
+
+      async function decryptServerVaultWithKey(sv, key) {
+        const iv = b64Decode(sv.iv);
+        const cipher = b64Decode(sv.ciphertext);
+        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      async function encryptVaultWithKey(obj, key) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plain = new TextEncoder().encode(JSON.stringify(obj));
+        const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
+        return { iv: b64Encode(iv), ciphertext: b64Encode(cipher) };
+      }
+
+      function applyVaultData(data, mergeWithLocal = false) {
+        const incomingBlocks = Array.isArray(data.blocks) ? data.blocks : [];
+        const incomingPresets = Array.isArray(data.presets) ? data.presets : [];
+        const incomingMeta = data.userMeta && typeof data.userMeta === "object" && !Array.isArray(data.userMeta) ? data.userMeta : {};
+
+        let hadLocalExtras = false;
+        if (mergeWithLocal) {
+          const bMap = new Map();
+          for (const b of incomingBlocks) if (b && b.id) bMap.set(b.id, b);
+          for (const b of state.blocks) {
+            if (b && b.id && !bMap.has(b.id)) { bMap.set(b.id, b); hadLocalExtras = true; }
+          }
+          state.blocks = Array.from(bMap.values());
+
+          const pMap = new Map();
+          for (const p of incomingPresets) if (p && p.id) pMap.set(p.id, p);
+          for (const p of state.presets) {
+            if (p && p.id && !pMap.has(p.id)) { pMap.set(p.id, p); hadLocalExtras = true; }
+          }
+          state.presets = Array.from(pMap.values());
+
+          const mergedMeta = { ...incomingMeta };
+          for (const [uid, meta] of Object.entries(state.userMeta)) {
+            if (!mergedMeta[uid]) { mergedMeta[uid] = meta; hadLocalExtras = true; }
+          }
+          state.userMeta = mergedMeta;
+        } else {
+          state.blocks = incomingBlocks;
+          state.presets = incomingPresets;
+          state.userMeta = incomingMeta;
+        }
+
+        saveLocalBlocks(true);
+        savePresets(true);
+        saveUserMeta(true);
+        return hadLocalExtras;
+      }
+
+      async function syncVaultFromServer(allowPrompt = false) {
+        if (!window.crypto || !window.crypto.subtle) return;
+        const sv = state.serverVault;
+        if (!sv) {
+          state.vaultUnlocked = false;
+          state.vaultVersion = 0;
+          updateVaultStatusUi();
+          return;
+        }
+
+        // If already unlocked with same salt, pull whenever server version is newer
+        if (state.vaultUnlocked && state.vaultKey && state.vaultSalt === sv.salt) {
+          if (sv.version > state.vaultVersion) {
+            try {
+              const dec = await decryptServerVaultWithKey(sv, state.vaultKey);
+              applyVaultData(dec, false);
+              state.vaultVersion = sv.version;
+            } catch (err) {
+              console.error("Failed decrypting newer vault:", err);
+            }
+          }
+          updateVaultStatusUi();
+          return;
+        }
+
+        // Try auto-unlock from locally cached device key
+        const cachedKey = await tryLoadCachedVaultKey(sv.salt);
+        if (cachedKey) {
+          try {
+            const dec = await decryptServerVaultWithKey(sv, cachedKey);
+            state.vaultKey = cachedKey;
+            state.vaultSalt = sv.salt;
+            state.vaultIterations = sv.iterations || 300000;
+            state.vaultVersion = sv.version;
+            state.vaultUnlocked = true;
+            applyVaultData(dec, false);
+            updateVaultStatusUi();
+            return;
+          } catch {
+            try { localStorage.removeItem(LS_VAULT_KEY); } catch {}
+          }
+        }
+
+        state.vaultUnlocked = false;
+        updateVaultStatusUi();
+        if (allowPrompt) {
+          openVaultModal("unlock");
+        }
+      }
+
+      function scheduleVaultPush() {
+        if (!state.vaultUnlocked || !state.vaultKey || !state.adminUser) return;
+        if (state.vaultPushTimer) clearTimeout(state.vaultPushTimer);
+        state.vaultPushTimer = setTimeout(() => {
+          state.vaultPushTimer = null;
+          pushAdminVault();
+        }, 350);
+      }
+
+      async function pushAdminVault(isRetry = false) {
+        if (!state.vaultUnlocked || !state.vaultKey || !state.vaultSalt) return;
+        state.vaultSyncing = true;
+        updateVaultStatusUi();
+        try {
+          const payload = {
+            format: "kastl-admin-vault",
+            version: 2,
+            updatedAt: new Date().toISOString(),
+            blocks: state.blocks,
+            presets: state.presets,
+            userMeta: state.userMeta,
+          };
+          const { iv, ciphertext } = await encryptVaultWithKey(payload, state.vaultKey);
+          const { ok, status, data } = await adminCallRaw("save_admin_vault", {
+            salt: state.vaultSalt,
+            iterations: state.vaultIterations,
+            iv,
+            ciphertext,
+            expected_version: state.vaultVersion || null,
+          });
+          if (status === 409 && data.admin_vault && !isRetry) {
+            // Pull newer server vault, merge local changes in, and retry once
+            const newer = data.admin_vault;
+            state.serverVault = newer;
+            if (newer.salt === state.vaultSalt) {
+              const dec = await decryptServerVaultWithKey(newer, state.vaultKey);
+              applyVaultData(dec, true);
+              state.vaultVersion = newer.version;
+              state.vaultSyncing = false;
+              await pushAdminVault(true);
+              renderUsers();
+              renderLibrary();
+              renderAssignBuilder();
+              return;
+            }
+          }
+          if (!ok) throw new Error(data.error || `HTTP ${status}`);
+          state.serverVault = data.admin_vault;
+          state.vaultVersion = data.admin_vault.version;
+        } catch (err) {
+          toast(`Cloud-Tresor-Sync fehlgeschlagen: ${err.message}`, "err");
+        } finally {
+          state.vaultSyncing = false;
+          updateVaultStatusUi();
+        }
+      }
+
+      function showVmError(msg) {
+        const el = $("vmError");
+        if (!msg) { el.textContent = ""; el.classList.add("hidden"); }
+        else { el.textContent = msg; el.classList.remove("hidden"); }
+      }
+
+      function openVaultModal(mode) {
+        state.vaultModalMode = mode;
+        $("vmPassword").value = "";
+        $("vmPassword2").value = "";
+        $("vmRemember").checked = true;
+        showVmError("");
+        if (mode === "setup") {
+          $("vmTitle").textContent = "🔐 Admin-Tresor einrichten";
+          $("vmDesc").textContent =
+            "Lege einmalig ein Passwort fest. Deine Bausteine, Vorlagen & Spitznamen werden lokal mit AES-256-GCM verschlüsselt und automatisch zwischen Mac & iPhone synchronisiert.";
+          $("vmConfirmWrap").classList.remove("hidden");
+          $("btnVmReset").classList.add("hidden");
+          $("btnSubmitVm").textContent = "🔐 Verschlüsseln & aktivieren";
+        } else {
+          $("vmTitle").textContent = "🔓 Admin-Tresor entsperren";
+          $("vmDesc").textContent =
+            "Gib dein Admin-Tresor-Passwort ein, um alle Bausteine, Paket-Vorlagen und Spitznamen von Supabase auf dieses Gerät zu laden.";
+          $("vmConfirmWrap").classList.add("hidden");
+          $("btnVmReset").classList.remove("hidden");
+          $("btnSubmitVm").textContent = "🔓 Entsperren & synchronisieren";
+        }
+        $("vaultModalBackdrop").classList.add("open");
+        $("vmPassword").focus();
+      }
+
+      function closeVaultModal() {
+        $("vaultModalBackdrop").classList.remove("open");
+        $("vmPassword").value = "";
+        $("vmPassword2").value = "";
+        showVmError("");
+      }
+
+      $("btnVaultAction").addEventListener("click", () => {
+        openVaultModal(state.serverVault ? "unlock" : "setup");
+      });
+      $("btnVaultLock").addEventListener("click", () => {
+        state.vaultKey = null;
+        state.vaultSalt = null;
+        state.vaultUnlocked = false;
+        try { localStorage.removeItem(LS_VAULT_KEY); } catch {}
+        updateVaultStatusUi();
+        toast("Admin-Tresor auf diesem Gerät gesperrt.");
+      });
+      $("btnCloseVm").addEventListener("click", closeVaultModal);
+      $("btnCancelVm").addEventListener("click", closeVaultModal);
+      $("vaultModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("vaultModalBackdrop")) closeVaultModal();
+      });
+
+      $("btnVmReset").addEventListener("click", async () => {
+        const ok = await askConfirm(
+          "Cloud-Tresor zurücksetzen?",
+          "Der verschlüsselte Cloud-Tresor auf Supabase wird gelöscht, damit du mit einem neuen Passwort neu starten kannst. Lokale Bausteine auf diesem Gerät bleiben erhalten.",
+          "Zurücksetzen",
+          true
+        );
+        if (!ok) return;
+        try {
+          await adminCall("reset_admin_vault");
+          state.serverVault = null;
+          state.vaultKey = null;
+          state.vaultSalt = null;
+          state.vaultVersion = 0;
+          state.vaultUnlocked = false;
+          try { localStorage.removeItem(LS_VAULT_KEY); } catch {}
+          openVaultModal("setup");
+          toast("Cloud-Tresor zurückgesetzt. Bitte neues Passwort festlegen.", "ok");
+        } catch (err) {
+          showVmError(err.message);
+        }
+      });
+
+      $("btnSubmitVm").addEventListener("click", async () => {
+        showVmError("");
+        const pw = $("vmPassword").value;
+        const remember = $("vmRemember").checked;
+        if (state.vaultModalMode === "setup") {
+          const pw2 = $("vmPassword2").value;
+          if (pw.length < 8) return showVmError("Bitte mindestens 8 Zeichen als Tresor-Passwort wählen.");
+          if (pw !== pw2) return showVmError("Die beiden Passwörter stimmen nicht überein.");
+          $("btnSubmitVm").disabled = true;
+          $("btnSubmitVm").textContent = "Verschlüssele…";
+          try {
+            const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+            const saltB64 = b64Encode(saltBytes);
+            const iterations = 300000;
+            const key = await deriveBackupKey(pw, saltBytes, iterations, true);
+            state.vaultKey = key;
+            state.vaultSalt = saltB64;
+            state.vaultIterations = iterations;
+            state.vaultVersion = 0;
+            state.vaultUnlocked = true;
+            if (remember) await cacheVaultKeyLocally(key, saltB64, iterations);
+            else try { localStorage.removeItem(LS_VAULT_KEY); } catch {}
+            await pushAdminVault();
+            closeVaultModal();
+            toast("Admin-Tresor aktiviert & synchronisiert!", "ok");
+          } catch (err) {
+            state.vaultUnlocked = false;
+            showVmError(`Einrichtung fehlgeschlagen: ${err.message}`);
+          } finally {
+            $("btnSubmitVm").disabled = false;
+            $("btnSubmitVm").textContent = "🔐 Verschlüsseln & aktivieren";
+          }
+        } else if (state.serverVault) {
+          if (!pw) return showVmError("Bitte dein Tresor-Passwort eingeben.");
+          $("btnSubmitVm").disabled = true;
+          $("btnSubmitVm").textContent = "Entschlüssele…";
+          try {
+            const sv = state.serverVault;
+            const key = await deriveBackupKey(pw, b64Decode(sv.salt), sv.iterations || 300000, true);
+            const dec = await decryptServerVaultWithKey(sv, key);
+            state.vaultKey = key;
+            state.vaultSalt = sv.salt;
+            state.vaultIterations = sv.iterations || 300000;
+            state.vaultVersion = sv.version;
+            state.vaultUnlocked = true;
+            if (remember) await cacheVaultKeyLocally(key, sv.salt, sv.iterations || 300000);
+            else try { localStorage.removeItem(LS_VAULT_KEY); } catch {}
+            const hadLocalExtras = applyVaultData(dec, true);
+            closeVaultModal();
+            renderUsers();
+            renderLibrary();
+            renderAssignBuilder();
+            updateVaultStatusUi();
+            if (hadLocalExtras) {
+              await pushAdminVault();
+              toast("Admin-Tresor entsperrt & lokale Ergänzungen zusammengeführt!", "ok");
+            } else {
+              toast(`Admin-Tresor entsperrt (${state.blocks.length} Bausteine geladen).`, "ok");
+            }
+          } catch {
+            showVmError("Falsches Tresor-Passwort (Entschlüsselung fehlgeschlagen).");
+          } finally {
+            $("btnSubmitVm").disabled = false;
+            $("btnSubmitVm").textContent = "🔓 Entsperren & synchronisieren";
+          }
+        }
+      });
       async function encryptBackupPayload(obj, password) {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -3841,7 +4284,7 @@
       loadUserMeta();
       loadPresets();
       loadLocalBlocks();
-      saveLocalBlocks();
+      saveLocalBlocks(true);
       loadSession();
       if (state.session?.access_token) {
         enterDashboard();
