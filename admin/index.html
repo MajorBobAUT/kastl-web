@@ -680,6 +680,51 @@
       gap: 3px;
       word-break: break-all;
     }
+    .block-note-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--label);
+      font-size: 12.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .block-note-btn:hover {
+      background: rgba(255, 255, 255, 0.065);
+      border-color: var(--hairline);
+    }
+    .block-note-btn.is-empty { color: var(--label-3); }
+    .block-note-text {
+      flex: 1;
+      min-width: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .block-note-ico {
+      color: var(--label-3);
+      margin-top: 2px;
+      opacity: 0.75;
+    }
+    .block-note-btn:hover .block-note-ico { color: var(--blue); opacity: 1; }
+    .block-note-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .block-note-editor textarea.input {
+      min-height: 58px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      resize: vertical;
+    }
     .block-card-actions {
       display: flex;
       align-items: center;
@@ -1016,7 +1061,7 @@
     <div class="brand">
       <div class="brand-icon"><img class="brand-logo-img" src="data:image/webp;base64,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" alt="Kastl Admin" /></div>
       <span class="brand-title">Kastl Admin</span>
-      <span class="ver-tag">v3.1</span>
+      <span class="ver-tag">v3.2</span>
     </div>
 
     <nav id="desktopSegNav" class="segmented hidden" aria-label="Bereiche">
@@ -1362,6 +1407,11 @@
           <input id="mName" class="input" type="text" placeholder="z. B. Jellyfin Wohnzimmer" />
         </div>
 
+        <div class="field">
+          <label for="mNote">Notiz (optional – wird statt Link & Benutzer angezeigt)</label>
+          <textarea id="mNote" class="input" rows="2" maxlength="300" placeholder="z. B. Hauptserver im Keller · 4K · für Familie"></textarea>
+        </div>
+
         <div id="fieldsJellyfin" class="hidden">
           <div class="field">
             <label for="mJfUrl">Server-URL</label>
@@ -1648,6 +1698,7 @@
         chevron: `<svg class="ico ico-sm chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>`,
         refresh: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
         logout: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+        pencil: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
       };
 
       const state = {
@@ -1662,6 +1713,7 @@
         xtreamStatus: {},
         xtreamAutoChecked: new Set(),
         modalXtreamInfo: null,
+        editingNoteBlockId: null,
         serverVault: null,
         vaultKey: null,
         vaultSalt: null,
@@ -2712,11 +2764,15 @@
                       const ov = state.jfOverrides[b.id] || { enabled: false, userId: "", accessToken: "" };
                       let sub = "";
                       let ki = "ki-" + b.kind;
-                      if (b.kind === "jellyfin") sub = `${b.isEmby ? "Emby" : "Jellyfin"} · ${b.baseUrl || "—"}`;
-                      if (b.kind === "xtream") sub = `IPTV Xtream · ${b.username || "—"} @ ${b.serverUrl || "—"}`;
-                      if (b.kind === "m3u") sub = `M3U · ${b.playlistUrl || "—"}`;
-                      if (b.kind === "tmdb") sub = "TMDB API-Schlüssel";
-                      if (b.kind === "omdb") sub = "OMDb API-Schlüssel";
+                      const noteInline = (b.note || "").trim().replace(/\s+/g, " ");
+                      if (b.kind === "jellyfin") {
+                        const kl = b.isEmby ? "Emby" : "Jellyfin";
+                        sub = noteInline ? `${kl} · ${noteInline}` : kl;
+                      }
+                      if (b.kind === "xtream") sub = noteInline ? `IPTV Xtream · ${noteInline}` : "IPTV Xtream";
+                      if (b.kind === "m3u") sub = noteInline ? `M3U · ${noteInline}` : "M3U";
+                      if (b.kind === "tmdb") sub = noteInline ? `TMDB API-Schlüssel · ${noteInline}` : "TMDB API-Schlüssel";
+                      if (b.kind === "omdb") sub = noteInline ? `OMDb API-Schlüssel · ${noteInline}` : "OMDb API-Schlüssel";
                       const xtMeta = b.kind === "xtream" ? getXtreamExpiryMeta(b) : null;
                       return `
                         <label class="inset-row inset-row-clickable ${checked ? "inset-row-checked" : ""}">
@@ -2724,7 +2780,7 @@
                           <div class="kind-icon ${ki}">${ICONS[b.kind] || ICONS.m3u}</div>
                           <div class="inset-row-main">
                             <div class="inset-row-title">${esc(b.name)}</div>
-                            <div class="inset-row-sub mono">${esc(sub)}</div>
+                            <div class="inset-row-sub">${esc(sub)}</div>
                           </div>
                           ${xtMeta && xtMeta.compactLabel ? `<span class="pill ${xtMeta.pillCls} pill-xs" title="${esc(xtMeta.tooltip || "")}">${esc(xtMeta.compactLabel)}</span>` : ""}
                         </label>
@@ -3043,20 +3099,36 @@
               ${items
                 .map((b) => {
                   const km = kindMeta[b.kind] || { label: b.kind, pill: "pill-muted" };
-                  const lines = [];
-                  if (b.kind === "jellyfin") {
-                    lines.push(b.baseUrl);
-                    lines.push(`User: ${b.userId || "—"} · Token ${b.accessToken ? "gespeichert" : "fehlt"}`);
-                  } else if (b.kind === "xtream") {
-                    lines.push(b.serverUrl);
-                    lines.push(`${b.username} · ${b.preferHls ? "HLS" : "Standard"} · ${b.timeZoneId || "Europe/Vienna"}`);
-                  } else if (b.kind === "m3u") {
-                    lines.push(b.playlistUrl);
-                    lines.push(`Refresh alle ${b.refreshHours || 24} Std.`);
-                  } else if (b.kind === "tmdb") {
-                    lines.push(`TMDB Schlüssel ${b.apiKey ? "gespeichert" : "fehlt"}`);
-                  } else if (b.kind === "omdb") {
-                    lines.push(`OMDb Schlüssel ${b.apiKey ? "gespeichert" : "fehlt"}`);
+                  const isSource = ["jellyfin", "xtream", "m3u"].includes(b.kind);
+                  const noteText = (b.note || "").trim();
+                  const isEditingNote = state.editingNoteBlockId === b.id;
+
+                  let bodyHtml = "";
+                  if (isSource) {
+                    if (isEditingNote) {
+                      bodyHtml = `
+                        <div class="block-note-editor" data-bid="${esc(b.id)}">
+                          <textarea class="input inp-blk-note" data-bid="${esc(b.id)}" rows="2" maxlength="300" placeholder="Notiz eingeben…">${esc(b.note || "")}</textarea>
+                          <div class="row-auto" style="justify-content:flex-end;gap:6px;">
+                            <button class="btn btn-xs btn-cancel-blk-note" type="button">Abbrechen</button>
+                            <button class="btn btn-primary btn-xs btn-save-blk-note" data-bid="${esc(b.id)}" type="button">Speichern</button>
+                          </div>
+                        </div>
+                      `;
+                    } else {
+                      bodyHtml = `
+                        <button class="block-note-btn ${noteText ? "" : "is-empty"}" data-bid="${esc(b.id)}" type="button" title="Notiz bearbeiten">
+                          <span class="block-note-text">${noteText ? esc(noteText) : "Notiz hinzufügen…"}</span>
+                          <span class="block-note-ico">${ICONS.pencil}</span>
+                        </button>
+                      `;
+                    }
+                  } else {
+                    const lines = [];
+                    if (b.kind === "tmdb") lines.push(`TMDB Schlüssel ${b.apiKey ? "gespeichert" : "fehlt"}`);
+                    else if (b.kind === "omdb") lines.push(`OMDb Schlüssel ${b.apiKey ? "gespeichert" : "fehlt"}`);
+                    if (noteText) lines.push(noteText);
+                    bodyHtml = `<div class="block-card-meta">${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div>`;
                   }
                   const xtStHtml = b.kind === "xtream" ? renderXtreamStatusBox(b) : "";
                   return `
@@ -3068,9 +3140,7 @@
                           <div class="muted" style="font-size:11.5px;">${b.kind === "jellyfin" && b.isEmby ? "Emby" : km.label}</div>
                         </div>
                       </div>
-                      <div class="block-card-meta mono">
-                        ${lines.map((l) => `<div>${esc(l)}</div>`).join("")}
-                      </div>
+                      ${bodyHtml}
                       ${xtStHtml}
                       <div class="block-card-actions">
                         ${b.kind === "xtream" ? `<button class="btn btn-tinted btn-xs btn-xt-status" data-bid="${esc(b.id)}" type="button">Abo prüfen</button>` : ""}
@@ -3087,6 +3157,53 @@
         }
 
         function bindCards(root) {
+          root.querySelectorAll(".block-note-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.editingNoteBlockId = btn.dataset.bid;
+              renderLibrary();
+              const ta = document.querySelector(`.inp-blk-note[data-bid="${CSS.escape(btn.dataset.bid)}"]`);
+              if (ta) {
+                ta.focus();
+                ta.setSelectionRange(ta.value.length, ta.value.length);
+              }
+            });
+          });
+          root.querySelectorAll(".btn-cancel-blk-note").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.editingNoteBlockId = null;
+              renderLibrary();
+            });
+          });
+          function commitInlineNote(bid, val) {
+            const idx = state.blocks.findIndex((x) => x.id === bid);
+            if (idx >= 0) {
+              const cleaned = String(val ?? "").trim();
+              state.blocks[idx] = { ...state.blocks[idx], note: cleaned };
+              saveLocalBlocks();
+            }
+            state.editingNoteBlockId = null;
+            renderLibrary();
+            renderAssignBuilder();
+            toast("Notiz gespeichert.", "ok");
+          }
+          root.querySelectorAll(".btn-save-blk-note").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const ta = root.querySelector(`.inp-blk-note[data-bid="${CSS.escape(btn.dataset.bid)}"]`);
+              commitInlineNote(btn.dataset.bid, ta ? ta.value : "");
+            });
+          });
+          root.querySelectorAll(".inp-blk-note").forEach((ta) => {
+            ta.addEventListener("keydown", (e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                state.editingNoteBlockId = null;
+                renderLibrary();
+              } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey || !e.shiftKey)) {
+                e.preventDefault();
+                commitInlineNote(ta.dataset.bid, ta.value);
+              }
+            });
+          });
           root.querySelectorAll(".btn-xt-status").forEach((btn) => {
             btn.addEventListener("click", () => {
               const b = state.blocks.find((x) => x.id === btn.dataset.bid);
@@ -3157,6 +3274,7 @@
         $("mBlockId").value = existing ? existing.id : "";
         $("mBlockKind").value = kind;
         $("mName").value = existing ? existing.name : (kind === "tmdb" ? "TMDB" : kind === "omdb" ? "OMDb" : "");
+        $("mNote").value = existing?.note || "";
         const titles = {
           jellyfin: existing ? "Jellyfin / Emby bearbeiten" : "Neuer Jellyfin / Emby Server",
           xtream: existing ? "IPTV Xtream bearbeiten" : "Neuer IPTV Xtream Zugang",
@@ -3241,9 +3359,11 @@
           const id = $("mBlockId").value || uuid();
           const kind = $("mBlockKind").value;
           const name = $("mName").value.trim();
+          const note = ($("mNote").value || "").trim();
           if (!name) return showModalError("Bitte einen Namen eingeben.");
 
-          let block = { id, kind, name };
+          const prev = state.blocks.find((b) => b.id === id) || null;
+          let block = { id, kind, name, ...(note ? { note } : {}) };
           if (kind === "jellyfin") {
             const baseUrl = normalizeUrl($("mJfUrl").value);
             if (!baseUrl) return showModalError("Bitte eine Server-URL eingeben.");
@@ -3255,7 +3375,6 @@
             const serverUrl = normalizeUrl($("mXtUrl").value);
             const username = $("mXtUser").value.trim();
             if (!serverUrl || !username) return showModalError("Bitte Server-URL und Benutzername eingeben.");
-            const prev = state.blocks.find((b) => b.id === id);
             const credsChanged = !prev || prev.serverUrl !== serverUrl || prev.username !== username || (prev.password || "") !== $("mXtPass").value;
             const manualExpDate = ($("mXtManualExp").value || "").trim() || null;
             const keptInfo = state.modalXtreamInfo || (!credsChanged && prev?.xtreamInfo ? prev.xtreamInfo : null);
@@ -3282,7 +3401,15 @@
             block = { ...block, apiKey };
           }
 
-          const wasEdit = state.blocks.some((b) => b.id === id);
+          const stripAdminMeta = (b) => {
+            if (!b) return null;
+            if (b.kind === "jellyfin") return { id: b.id, kind: b.kind, name: b.name, baseUrl: b.baseUrl || "", userId: b.userId || "", accessToken: b.accessToken || "", isEmby: !!b.isEmby, isPreferred: !!b.isPreferred };
+            if (b.kind === "xtream") return { id: b.id, kind: b.kind, name: b.name, serverUrl: b.serverUrl || "", username: b.username || "", password: b.password || "", preferHls: !!b.preferHls, timeZoneId: b.timeZoneId || "Europe/Vienna" };
+            if (b.kind === "m3u") return { id: b.id, kind: b.kind, name: b.name, playlistUrl: b.playlistUrl || "", epgUrl: b.epgUrl || null, userAgent: b.userAgent || null, refreshHours: Number(b.refreshHours) || 24 };
+            return { id: b.id, kind: b.kind, name: b.name, apiKey: b.apiKey || "" };
+          };
+          const wasEdit = !!prev;
+          const configChanged = wasEdit && JSON.stringify(stripAdminMeta(prev)) !== JSON.stringify(stripAdminMeta(block));
           const idx = state.blocks.findIndex((b) => b.id === id);
           if (idx >= 0) state.blocks[idx] = block;
           else state.blocks.push(block);
@@ -3298,7 +3425,7 @@
             checkXtreamStatus(block, { silent: true });
           }
 
-          if (wasEdit && getBlockAssignees(block).length > 0) {
+          if (configChanged && getBlockAssignees(block).length > 0) {
             openRolloutModal(block.id);
           }
         } catch (err) {
